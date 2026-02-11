@@ -464,6 +464,55 @@ func (m *SessionManager) SessionCount() int {
 	return len(m.sessions)
 }
 
+// GetOrCreateWSHub gets or creates a WebSocket Hub for a session.
+// Returns nil if the session doesn't exist.
+// The hubFactory function is called to create a new Hub if one doesn't exist.
+func (m *SessionManager) GetOrCreateWSHub(sessionID string, hubFactory func(sessionID string) WSHub) WSHub {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return nil
+	}
+
+	// Check if Hub already exists
+	existingHub := sess.GetWSHub()
+	if existingHub != nil {
+		return existingHub
+	}
+
+	// Create new Hub using factory
+	m.mu.Lock()
+	// Double-check after acquiring write lock
+	if sess.GetWSHub() != nil {
+		m.mu.Unlock()
+		return sess.GetWSHub()
+	}
+
+	newHub := hubFactory(sessionID)
+	if newHub != nil {
+		sess.SetWSHub(newHub)
+	}
+	m.mu.Unlock()
+
+	return newHub
+}
+
+// RegisterWSClient registers a WebSocket client with a session's Hub.
+// Returns false if the session doesn't exist.
+func (m *SessionManager) RegisterWSClient(sessionID string, client interface{}) bool {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return false
+	}
+
+	return sess.RegisterWSClient(client)
+}
+
 // validateWorkingDirectory validates that the working directory exists and is a directory.
 func validateWorkingDirectory(path string) error {
 	if path == "" {

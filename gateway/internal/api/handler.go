@@ -11,15 +11,17 @@ import (
 	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/store"
+	"github.com/allanpk716/control-claude-code/gateway/internal/ws"
 	"github.com/google/uuid"
 	"github.com/go-chi/chi/v5"
 )
 
 // Handler handles HTTP requests for session management.
 type Handler struct {
-	manager *session.SessionManager
-	store   *store.Store
-	logger  *slog.Logger
+	manager   *session.SessionManager
+	store     *store.Store
+	logger    *slog.Logger
+	wsHandler *ws.Handler
 }
 
 // NewHandler creates a new Handler instance.
@@ -29,10 +31,30 @@ func NewHandler(sm *session.SessionManager, s *store.Store, logger *slog.Logger)
 		logger = slog.Default()
 	}
 
+	// Create WebSocket handler with a function to get session Hub
+	wsHandler := ws.NewHandler(func(sessionID string) *ws.Hub {
+		// Get or create Hub using the session manager
+		hub := sm.GetOrCreateWSHub(sessionID, func(sid string) session.WSHub {
+			// Factory function to create a new Hub
+			return ws.NewHub(sid, logger)
+		})
+
+		if hub == nil {
+			return nil
+		}
+
+		// Type assertion to get the concrete *ws.Hub
+		if concreteHub, ok := hub.(*ws.Hub); ok {
+			return concreteHub
+		}
+		return nil
+	}, logger)
+
 	return &Handler{
-		manager: sm,
-		store:   s,
-		logger:  logger,
+		manager:   sm,
+		store:     s,
+		logger:    logger,
+		wsHandler: wsHandler,
 	}
 }
 
@@ -494,6 +516,8 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 				r.Delete("/", h.DeleteSession)
 				r.Post("/approve", h.ApprovePermission)
 				r.Post("/abort", h.AbortSession)
+				// WebSocket endpoint
+				r.Get("/ws", h.wsHandler.HandleWebSocket)
 			})
 		})
 
