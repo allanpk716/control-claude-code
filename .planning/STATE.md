@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 2 of 10 (REST API & Persistence)
-Plan: 3 of 3 (COMPLETE)
+Plan: 4 of 4 (COMPLETE)
 Status: Phase 2 Complete
-Last activity: 2026-02-12 - Completed 02-03-PLAN.md
+Last activity: 2026-02-12 - Completed 02-04-PLAN.md
 
 Progress: [████████░░] 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: 7.5 min
-- Total execution time: 1.25 hours
+- Total plans completed: 11
+- Average duration: 7.2 min
+- Total execution time: 1.33 hours
 
 **By Phase:**
 
 | Phase | Plans | Complete | Total | Avg/Plan |
 |-------|---------|----------|--------|------------|
 | 01    | 5       | 5        | 10.2 min   |
-| 02    | 3       | 3        | 3.3 min    |
+| 02    | 4       | 4        | 3.5 min    |
 
 **Recent Trend:**
-- Last 3 plans: 02-01 (2 min), 02-02 (5 min), 02-03 (3 min)
-- Trend: Accelerating as patterns established
+- Last 3 plans: 02-02 (5 min), 02-03 (3 min), 02-04 (6 min)
+- Trend: Maintaining velocity with feature completion
 
 *Updated after each plan completion*
 
@@ -71,6 +71,9 @@ Recent decisions affecting current work:
 - [02-03]: FS query V1 basic: file info + directory listing, no recursion/symlinks/permissions (deferred)
 - [02-03]: camelCase JSON fields for all API structs (toolUseId, sessionId, createdAt, etc.)
 - [02-03]: Permission endpoints return 404 SESSION_NOT_FOUND, 409 SESSION_NOT_RUNNING for state errors
+- [02-04]: Session restore from SQLite on gateway startup - sessions in stopped state persist
+- [02-04]: StopSession keeps session in map (stopped state); DeleteSession fully removes
+- [02-04]: Restore failure is non-blocking - gateway continues startup with warning
 
 ### Pending Todos
 
