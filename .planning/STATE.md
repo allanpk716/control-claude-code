@@ -10,30 +10,30 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 3 of 10 (WebSocket Communication)
-Plan: 01 of 5 complete
+Plan: 02 of 5 complete
 Status: In progress
-Last activity: 2026-02-12 - Completed 03-01-PLAN.md
+Last activity: 2026-02-12 - Completed 03-02-PLAN.md
 
-Progress: [█████████░] 50%
+Progress: [█████████░] 52%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
-- Average duration: 6.9 min
-- Total execution time: 1.73 hours
+- Total plans completed: 16
+- Average duration: 6.8 min
+- Total execution time: 1.82 hours
 
 **By Phase:**
 
 | Phase | Plans | Complete | Total | Avg/Plan |
-|-------|---------|----------|--------|------------|
-| 01    | 5       | 5        | 10.2 min   |
-| 02    | 4       | 4        | 3.5 min    |
-| 03    | 1       | 5        | 4 min      |
+|-------|-------|----------|-------|----------|
+| 01    | 5     | 5        | 5     | 10.2 min |
+| 02    | 4     | 4        | 4     | 3.5 min  |
+| 03    | 2     | 5        | 5     | 4.5 min  |
 
 **Recent Trend:**
-- Last 3 plans: 02-04 (6 min), 03-01 (4 min)
-- Trend: Maintaining velocity with WebSocket foundation
+- Last 3 plans: 03-01 (4 min), 03-02 (5 min)
+- Trend: Maintaining velocity with WebSocket infrastructure
 
 *Updated after each plan completion*
 
@@ -75,14 +75,15 @@ Recent decisions affecting current work:
 - [02-04]: Session restore from SQLite on gateway startup - sessions in stopped state persist
 - [02-04]: StopSession keeps session in map (stopped state); DeleteSession fully removes session
 - [02-04]: Restore failure is non-blocking - gateway continues startup with warning
-- [02-04]: Session restore from SQLite on gateway startup - sessions in stopped state persist
-- [02-04]: StopSession keeps session in map (stopped state); DeleteSession fully removes
-- [02-04]: Restore failure is non-blocking - gateway continues startup with warning
 - [03-01]: UUID v4 for WebSocket message and client IDs
 - [03-01]: camelCase JSON tags for WebSocket message payloads (toolUseId, messageId)
 - [03-01]: WebSocket-level PingMessage (not application-level ping) for connection health
 - [03-01]: Non-blocking Send() drops messages on full channel to prevent Hub blocking
 - [03-01]: readPump/writePump pattern for concurrent-safe WebSocket (single reader/writer constraint)
+- [03-02]: WSHub interface in session package to avoid circular dependency with ws package
+- [03-02]: Hub.Register accepts interface{} to satisfy WSHub interface contract
+- [03-02]: GetOrCreateWSHub in SessionManager for lazy Hub creation with factory pattern
+- [03-02]: Non-blocking channel send in Broadcast to prevent slow clients from blocking
 
 ### Pending Todos
 
@@ -95,6 +96,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 3 (WebSocket Communication) - 03-01 complete
+Current activity: Phase 3 (WebSocket Communication) - 03-02 complete
 Resume file: None
-Next plan: 03-02 (Hub and WebSocket handler)
+Next plan: 03-03 (Bridge event to WebSocket routing)
