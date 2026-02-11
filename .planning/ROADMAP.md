@@ -12,7 +12,7 @@ This roadmap delivers a Go gateway + React component library that brings Claude 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Gateway Foundation** - Go project scaffold, cross-platform process manager, Claude Code CLI interaction
+- [x] **Phase 1: Gateway Foundation** - Go project scaffold, cross-platform process manager, Claude Code CLI interaction
 - [ ] **Phase 2: REST API & Persistence** - Session lifecycle endpoints and SQLite storage
 - [ ] **Phase 3: WebSocket Communication** - Bidirectional real-time channel with heartbeat, state machine, backpressure
 - [ ] **Phase 4: Authentication & Security** - Token auth spanning REST and WebSocket, network binding config
@@ -33,16 +33,16 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. User can start the gateway and it launches a Claude Code process in a specified project directory
   2. User can stop a running Claude Code process through the gateway without leaving zombie/orphan processes
   3. User can see the current status of each managed process (running, stopped, error)
-  4. Gateway automatically detects a crashed Claude Code process and restarts it
+  4. Gateway automatically detects a crashed Claude Code process and transitions it to error state, allowing user to decide whether to restart
   5. Multiple Claude Code processes can run simultaneously, each in its own project directory
 **Plans:** 5 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Monorepo scaffold, Go project, YAML config, protocol codec
-- [ ] 01-02-PLAN.md — Node.js SDK Bridge (Claude Agent SDK wrapper)
-- [ ] 01-03-PLAN.md — Session state machine (TDD, 6-state FSM)
-- [ ] 01-04-PLAN.md — Cross-platform process management + bridge embedding
-- [ ] 01-05-PLAN.md — Session manager, SQLite store, gateway integration
+- [x] 01-01-PLAN.md — Monorepo scaffold, Go project, YAML config, protocol codec
+- [x] 01-02-PLAN.md — Node.js SDK Bridge (Claude Agent SDK wrapper)
+- [x] 01-03-PLAN.md — Session state machine (TDD, 6-state FSM)
+- [x] 01-04-PLAN.md — Cross-platform process management + bridge embedding
+- [x] 01-05-PLAN.md — Session manager, SQLite store, gateway integration
 
 ### Phase 2: REST API & Persistence
 **Goal**: External clients can manage sessions and query state through HTTP endpoints, with configuration persisted in SQLite
@@ -201,7 +201,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Gateway Foundation | 0/5 | Planning complete | - |
+| 1. Gateway Foundation | 5/5 | Complete | 2026-02-11 |
 | 2. REST API & Persistence | 0/3 | Not started | - |
 | 3. WebSocket Communication | 0/4 | Not started | - |
 | 4. Authentication & Security | 0/2 | Not started | - |
@@ -214,4 +214,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-11*
+*Last updated: 2026-02-11 (Phase 1 completed)*
