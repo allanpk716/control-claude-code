@@ -1,0 +1,185 @@
+# Requirements: Claude Code Web Controller
+
+**Defined:** 2026-02-11
+**Core Value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
+
+## v1 Requirements
+
+### 网关核心 (Gateway)
+
+- [ ] **GW-01**: 网关能启动 Claude Code 子进程，指定工作目录
+- [ ] **GW-02**: 网关能停止指定的 Claude Code 子进程
+- [ ] **GW-03**: 网关能监控 Claude Code 子进程状态（运行中/已停止/错误）
+- [ ] **GW-04**: 支持并行管理多个独立会话，每个会话对应一个 Claude Code 进程
+- [ ] **GW-05**: 会话崩溃时自动检测并尝试重启
+- [ ] **GW-06**: 跨平台进程管理（Windows Job Objects / Unix Setpgid），防止僵尸进程
+
+### REST API
+
+- [ ] **API-01**: 创建会话接口（指定工作目录）
+- [ ] **API-02**: 查询会话列表及状态接口
+- [ ] **API-03**: 终止会话接口
+- [ ] **API-04**: 权限决策接口（批准/拒绝）
+- [ ] **API-05**: 获取 Claude Code 可用斜杠命令列表接口
+- [ ] **API-06**: 文件系统查询接口（目录结构、文件内容）— 预留，V1 实现基础版本供网关内部使用
+
+### WebSocket 通信
+
+- [ ] **WS-01**: 为每个会话建立 WebSocket 双向通信通道
+- [ ] **WS-02**: 客户端通过 WebSocket 发送用户对话消息
+- [ ] **WS-03**: 客户端通过 WebSocket 发送斜杠命令和控制指令
+- [ ] **WS-04**: 网关流式推送 AI 回复（打字机效果）
+- [ ] **WS-05**: 网关推送进程状态变化事件
+- [ ] **WS-06**: 网关推送权限请求事件
+- [ ] **WS-07**: 网关推送命令执行输出
+- [ ] **WS-08**: 应用层心跳机制，检测静默断连
+- [ ] **WS-09**: 客户端断连后自动重连，恢复会话上下文
+
+### 认证与安全
+
+- [ ] **SEC-01**: Token 认证机制，支持局域网访问
+- [ ] **SEC-02**: 默认绑定 localhost，可配置绑定地址
+- [ ] **SEC-03**: WebSocket 连接认证（Token 验证）
+
+### 数据存储
+
+- [ ] **DB-01**: SQLite 存储会话配置（工作目录、权限模式等）
+- [ ] **DB-02**: SQLite 存储用户偏好设置
+
+### 消息交互组件
+
+- [ ] **CHAT-01**: 消息输入框组件，支持发送文本消息
+- [ ] **CHAT-02**: AI 回复流式渲染（打字机效果）
+- [ ] **CHAT-03**: Markdown 渲染（react-markdown）
+- [ ] **CHAT-04**: 代码块语法高亮（Shiki，懒加载语言包）
+- [ ] **CHAT-05**: 对话历史展示，区分用户消息和 AI 回复
+- [ ] **CHAT-06**: 虚拟滚动渲染（@tanstack/react-virtual），几百条消息不卡顿
+- [ ] **CHAT-07**: 增量流式渲染，避免 Markdown 重解析风暴
+
+### 权限控制组件
+
+- [ ] **PERM-01**: 权限请求弹窗组件，展示操作详情
+- [ ] **PERM-02**: 用户可对每个请求选择批准或拒绝
+- [ ] **PERM-03**: 权限模式切换：总是询问（默认）、自动批准、只读模式
+
+### 命令执行组件
+
+- [ ] **CMD-01**: 命令输入组件，支持在 Claude Code 工作环境中执行 Shell 命令
+- [ ] **CMD-02**: 命令输出实时流式展示
+- [ ] **CMD-03**: 查看运行中的命令并可手动终止
+- [ ] **CMD-04**: 斜杠命令列表展示（获取 Claude Code 自定义命令和 /plugin 等内部命令）
+- [ ] **CMD-05**: 斜杠命令输入补全（输入 / 时弹出可用命令列表）
+
+### 会话管理组件
+
+- [ ] **SESS-01**: 会话列表组件，展示所有会话及当前状态
+- [ ] **SESS-02**: 创建新会话（选择工作目录）
+- [ ] **SESS-03**: 启动/停止会话操作
+- [ ] **SESS-04**: 会话状态实时更新（运行中、已停止、错误、重启中）
+
+### 组件库基础设施
+
+- [ ] **LIB-01**: Vite library mode 打包为 UMD/ESM，externalize React
+- [ ] **LIB-02**: Zustand 状态管理层，无 Provider 包装
+- [ ] **LIB-03**: WebSocket 连接管理器（连接、重连、心跳、状态机）
+- [ ] **LIB-04**: 组件 core 层（连接管理、stores）与 UI 层分离
+- [ ] **LIB-05**: CSS 独立打包，不污染宿主应用样式
+
+## v2 Requirements
+
+### 文件系统与版本控制
+
+- **FILE-01**: 树形文件浏览器组件，展示项目目录结构
+- **FILE-02**: 文件内容查看组件，支持语法高亮
+- **FILE-03**: AI 修改文件后的视觉变更提示
+- **FILE-04**: Git 状态展示（已修改、新文件、已删除）
+- **FILE-05**: Diff 视图组件，展示文件变更前后对比
+- **FILE-06**: 文件变更接受/拒绝操作
+
+### 桌面应用
+
+- **DESK-01**: Wails 打包为桌面应用
+- **DESK-02**: 跨平台支持（Windows, macOS, Linux）
+- **DESK-03**: 开箱即用，无需额外安装配置
+
+### 增强功能
+
+- **ENH-01**: 主题系统，样式可定制
+- **ENH-02**: 键盘快捷键支持
+- **ENH-03**: 响应式布局
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| 完整代码编辑器 | 会变成 VS Code 竞品，偏离核心价值 |
+| 多用户协作编辑 | 本地/局域网工具，不需要实时协作 |
+| OAuth / 第三方登录 | Token 认证足够满足局域网场景 |
+| 对话历史持久化 | 依赖 Claude Code 自身的历史管理，减少复杂度 |
+| 移动端适配 | Web 桌面优先 |
+| 插件系统 | 增加复杂度，不在 V1 范围 |
+| 全自动批准（无确认） | 安全风险，研究明确标记为 anti-feature |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| GW-01 | — | Pending |
+| GW-02 | — | Pending |
+| GW-03 | — | Pending |
+| GW-04 | — | Pending |
+| GW-05 | — | Pending |
+| GW-06 | — | Pending |
+| API-01 | — | Pending |
+| API-02 | — | Pending |
+| API-03 | — | Pending |
+| API-04 | — | Pending |
+| API-05 | — | Pending |
+| API-06 | — | Pending |
+| WS-01 | — | Pending |
+| WS-02 | — | Pending |
+| WS-03 | — | Pending |
+| WS-04 | — | Pending |
+| WS-05 | — | Pending |
+| WS-06 | — | Pending |
+| WS-07 | — | Pending |
+| WS-08 | — | Pending |
+| WS-09 | — | Pending |
+| SEC-01 | — | Pending |
+| SEC-02 | — | Pending |
+| SEC-03 | — | Pending |
+| DB-01 | — | Pending |
+| DB-02 | — | Pending |
+| CHAT-01 | — | Pending |
+| CHAT-02 | — | Pending |
+| CHAT-03 | — | Pending |
+| CHAT-04 | — | Pending |
+| CHAT-05 | — | Pending |
+| CHAT-06 | — | Pending |
+| CHAT-07 | — | Pending |
+| PERM-01 | — | Pending |
+| PERM-02 | — | Pending |
+| PERM-03 | — | Pending |
+| CMD-01 | — | Pending |
+| CMD-02 | — | Pending |
+| CMD-03 | — | Pending |
+| CMD-04 | — | Pending |
+| CMD-05 | — | Pending |
+| SESS-01 | — | Pending |
+| SESS-02 | — | Pending |
+| SESS-03 | — | Pending |
+| SESS-04 | — | Pending |
+| LIB-01 | — | Pending |
+| LIB-02 | — | Pending |
+| LIB-03 | — | Pending |
+| LIB-04 | — | Pending |
+| LIB-05 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 46 total
+- Mapped to phases: 0
+- Unmapped: 46 ⚠️
+
+---
+*Requirements defined: 2026-02-11*
+*Last updated: 2026-02-11 after initial definition*
