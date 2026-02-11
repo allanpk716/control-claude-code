@@ -1,0 +1,379 @@
+package session
+
+import (
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+
+	"github.com/allanpk716/control-claude-code/gateway/internal/config"
+	"github.com/allanpk716/control-claude-code/gateway/internal/process"
+	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
+)
+
+// Store is the interface for session persistence.
+// This is defined here to avoid circular dependencies.
+type Store interface {
+	SaveSession(id string, cfg protocol.SessionConfig) error
+	UpdateSDKSessionID(id string, sdkSessionID string) error
+	GetSession(id string) (*protocol.SessionConfig, error)
+	ListSessions() ([]StoredSession, error)
+	DeleteSession(id string) error
+	Close() error
+}
+
+// StoredSession represents a stored session from the database.
+type StoredSession struct {
+	ID           string
+	Config       protocol.SessionConfig
+	SDKSessionID string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+// SessionManager manages multiple Claude Code sessions.
+type SessionManager struct {
+	sessions      map[string]*Session
+	config        config.ProcessConfig
+	bridgeBasePath string
+	store         Store
+	logger        *slog.Logger
+	mu            sync.RWMutex
+}
+
+// NewSessionManager creates a new SessionManager.
+func NewSessionManager(
+	cfg config.ProcessConfig,
+	bridgePath string,
+	store Store,
+	logger *slog.Logger,
+) *SessionManager {
+	if logger == nil {
+		logger = slog.Default()
+	}
+
+	return &SessionManager{
+		sessions:      make(map[string]*Session),
+		config:        cfg,
+		bridgeBasePath: bridgePath,
+		store:         store,
+		logger:        logger,
+	}
+}
+
+// CreateSession creates and starts a new session.
+func (m *SessionManager) CreateSession(id string, sessionCfg protocol.SessionConfig) (*SessionInfo, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	// Check session count limit
+	if len(m.sessions) >= m.config.MaxSessions {
+		return nil, fmt.Errorf("max sessions limit reached (%d)", m.config.MaxSessions)
+	}
+
+	// Check for duplicate ID
+	if _, exists := m.sessions[id]; exists {
+		return nil, fmt.Errorf("session %s already exists", id)
+	}
+
+	// Validate working directory
+	if err := validateWorkingDirectory(sessionCfg.WorkingDirectory); err != nil {
+		return nil, fmt.Errorf("invalid working directory: %w", err)
+	}
+
+	m.logger.Info("creating session",
+		"id", id,
+		"work_dir", sessionCfg.WorkingDirectory,
+		"permission_mode", sessionCfg.PermissionMode)
+
+	// Create bridge process config
+	bridgeCfg := process.BridgeProcessConfig{
+		BridgePath: m.bridgeBasePath,
+		WorkDir:    sessionCfg.WorkingDirectory,
+		NodePath:   "",
+		Logger:     m.logger,
+	}
+
+	// Create session
+	startupTimeout := time.Duration(m.config.StartupTimeout) * time.Second
+	sess := NewSession(id, sessionCfg, bridgeCfg, startupTimeout, m.logger)
+
+	// Start session
+	if err := sess.Start(); err != nil {
+		return nil, fmt.Errorf("failed to start session: %w", err)
+	}
+
+	// Add to sessions map
+	m.sessions[id] = sess
+
+	// Persist session config to store
+	if m.store != nil {
+		if err := m.store.SaveSession(id, sessionCfg); err != nil {
+			m.logger.Warn("failed to save session to store", "error", err)
+			// Don't fail session creation if store fails
+		}
+	}
+
+	m.logger.Info("session created", "id", id, "total_sessions", len(m.sessions))
+
+	// Return session info
+	info := sess.Info()
+	return &info, nil
+}
+
+// StopSession stops a running session.
+func (m *SessionManager) StopSession(id string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	sess, exists := m.sessions[id]
+	if !exists {
+		return fmt.Errorf("session %s not found", id)
+	}
+
+	m.logger.Info("stopping session", "id", id)
+
+	// Stop the session with configured timeout
+	stopTimeout := time.Duration(m.config.StopTimeout) * time.Second
+	if err := sess.Stop(stopTimeout); err != nil {
+		m.logger.Warn("session stop returned error", "id", id, "error", err)
+	}
+
+	// Update store (mark stopped)
+	if m.store != nil {
+		if err := m.store.DeleteSession(id); err != nil {
+			m.logger.Warn("failed to delete session from store", "error", err)
+		}
+	}
+
+	// Remove from sessions map
+	delete(m.sessions, id)
+
+	m.logger.Info("session stopped", "id", id, "remaining_sessions", len(m.sessions))
+
+	return nil
+}
+
+// RestartSession restarts a session in error or stopped state.
+func (m *SessionManager) RestartSession(id string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	sess, exists := m.sessions[id]
+	if !exists {
+		return fmt.Errorf("session %s not found", id)
+	}
+
+	currentState := sess.stateMachine.Current()
+	if currentState != StateError && currentState != StateStopped {
+		return fmt.Errorf("cannot restart session in state %s", currentState)
+	}
+
+	m.logger.Info("restarting session", "id", id, "from_state", currentState)
+
+	// Get the original config
+	originalConfig := sess.config
+
+	// Stop the old session completely
+	stopTimeout := time.Duration(m.config.StopTimeout) * time.Second
+	sess.Stop(stopTimeout)
+
+	// Create new session with same ID and config
+	bridgeCfg := process.BridgeProcessConfig{
+		BridgePath: m.bridgeBasePath,
+		WorkDir:    originalConfig.WorkingDirectory,
+		NodePath:   "",
+		Logger:     m.logger,
+	}
+
+	startupTimeout := time.Duration(m.config.StartupTimeout) * time.Second
+	newSess := NewSession(id, originalConfig, bridgeCfg, startupTimeout, m.logger)
+
+	// Handle resume if we have an SDK session ID
+	if sess.sdkSessionID != "" {
+		m.logger.Info("resuming from previous SDK session", "sdk_session_id", sess.sdkSessionID)
+		// TODO: Send resume_session command to bridge when SDK supports it
+	}
+
+	// Start new session
+	if err := newSess.Start(); err != nil {
+		return fmt.Errorf("failed to start restarted session: %w", err)
+	}
+
+	// Replace in sessions map
+	m.sessions[id] = newSess
+
+	// Update store with restarted session info
+	if m.store != nil {
+		if err := m.store.SaveSession(id, originalConfig); err != nil {
+			m.logger.Warn("failed to update session in store", "error", err)
+		}
+	}
+
+	m.logger.Info("session restarted", "id", id)
+
+	return nil
+}
+
+// GetSession returns information about a session.
+func (m *SessionManager) GetSession(id string) (*SessionInfo, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	sess, exists := m.sessions[id]
+	if !exists {
+		return nil, fmt.Errorf("session %s not found", id)
+	}
+
+	info := sess.Info()
+	return &info, nil
+}
+
+// ListSessions returns all active sessions.
+func (m *SessionManager) ListSessions() []SessionInfo {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	result := make([]SessionInfo, 0, len(m.sessions))
+	for _, sess := range m.sessions {
+		info := sess.Info()
+		result = append(result, info)
+	}
+
+	return result
+}
+
+// SendMessage sends a message to a session.
+func (m *SessionManager) SendMessage(sessionID string, message string) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	if err := sess.SendMessage(message); err != nil {
+		return fmt.Errorf("failed to send message: %w", err)
+	}
+
+	return nil
+}
+
+// ApprovePermission approves or denies a permission request.
+func (m *SessionManager) ApprovePermission(sessionID string, toolUseID string, approved bool) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	if err := sess.ApprovePermission(toolUseID, approved); err != nil {
+		return fmt.Errorf("failed to approve permission: %w", err)
+	}
+
+	return nil
+}
+
+// Abort aborts the current operation in a session.
+func (m *SessionManager) Abort(sessionID string) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	if err := sess.Abort(); err != nil {
+		return fmt.Errorf("failed to abort: %w", err)
+	}
+
+	return nil
+}
+
+// Subscribe adds an event subscriber for a session.
+func (m *SessionManager) Subscribe(sessionID string, fn func(json.RawMessage)) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	sess.Subscribe(fn)
+	return nil
+}
+
+// Shutdown stops all sessions and closes resources.
+func (m *SessionManager) Shutdown() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	m.logger.Info("shutting down session manager", "active_sessions", len(m.sessions))
+
+	// Stop all sessions with configured timeout
+	stopTimeout := time.Duration(m.config.StopTimeout) * time.Second
+	for id, sess := range m.sessions {
+		m.logger.Info("stopping session", "id", id)
+		if err := sess.Stop(stopTimeout); err != nil {
+			m.logger.Warn("session stop returned error", "id", id, "error", err)
+		}
+	}
+
+	// Clear sessions map
+	m.sessions = make(map[string]*Session)
+
+	// Close store
+	if m.store != nil {
+		if err := m.store.Close(); err != nil {
+			m.logger.Warn("failed to close store", "error", err)
+		}
+	}
+
+	m.logger.Info("session manager shutdown complete")
+
+	return nil
+}
+
+// SessionCount returns the current number of active sessions.
+func (m *SessionManager) SessionCount() int {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return len(m.sessions)
+}
+
+// validateWorkingDirectory validates that the working directory exists and is a directory.
+func validateWorkingDirectory(path string) error {
+	if path == "" {
+		return fmt.Errorf("working directory cannot be empty")
+	}
+
+	// Convert to absolute path
+	absPath, err := filepath.Abs(path)
+	if err != nil {
+		return fmt.Errorf("failed to get absolute path: %w", err)
+	}
+
+	// Check if path exists
+	info, err := os.Stat(absPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return fmt.Errorf("working directory does not exist: %s", absPath)
+		}
+		return fmt.Errorf("failed to stat working directory: %w", err)
+	}
+
+	// Check if it's a directory
+	if !info.IsDir() {
+		return fmt.Errorf("working directory is not a directory: %s", absPath)
+	}
+
+	return nil
+}

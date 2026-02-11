@@ -1,0 +1,517 @@
+package session
+
+import (
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/allanpk716/control-claude-code/gateway/internal/process"
+	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
+)
+
+// SessionInfo is a read-only snapshot of session state for API consumers.
+type SessionInfo struct {
+	ID             string        `json:"id"`
+	State          SessionState `json:"state"`
+	WorkDir        string        `json:"work_dir"`
+	PermissionMode string        `json:"permission_mode"`
+	SDKSessionID   string        `json:"sdk_session_id"`
+	CreatedAt      time.Time     `json:"created_at"`
+	Error          string        `json:"error,omitempty"`
+}
+
+// Session manages a single Claude Code session with state machine and bridge process.
+type Session struct {
+	id            string
+	config        protocol.SessionConfig
+	stateMachine  *StateMachine
+	bridge        *process.BridgeProcess
+	sdkSessionID  string
+	createdAt     time.Time
+	lastError     string
+	eventCh       chan protocol.BridgeEvent
+	subscribers   []func(json.RawMessage)
+	mu            sync.RWMutex
+	logger        *slog.Logger
+
+	// Startup timeout tracking
+	startupTimeout time.Duration
+	startupTimer   *time.Timer
+	bridgeReadyCh  chan struct{}
+}
+
+// NewSession creates a new Session instance.
+// The session is not started until Start() is called.
+func NewSession(
+	id string,
+	cfg protocol.SessionConfig,
+	bridgeCfg process.BridgeProcessConfig,
+	startupTimeout time.Duration,
+	logger *slog.Logger,
+) *Session {
+	if logger == nil {
+		logger = slog.Default()
+	}
+
+	// Create event channel with buffer
+	eventCh := make(chan protocol.BridgeEvent, 100)
+
+	s := &Session{
+		id:             id,
+		config:         cfg,
+		createdAt:      time.Now(),
+		eventCh:        eventCh,
+		subscribers:    make([]func(json.RawMessage), 0),
+		logger:         logger.With("session_id", id),
+		startupTimeout: startupTimeout,
+		bridgeReadyCh:  make(chan struct{}),
+	}
+
+	// Create state machine with transition callback
+	s.stateMachine = NewStateMachine(s.onStateTransition)
+
+	// Create bridge process
+	s.bridge = process.NewBridgeProcess(bridgeCfg)
+
+	return s
+}
+
+// Start starts the session by launching the bridge process and event loop.
+func (s *Session) Start() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.bridge != nil && s.bridge.IsRunning() {
+		return fmt.Errorf("session already started")
+	}
+
+	s.logger.Info("starting session",
+		"work_dir", s.config.WorkingDirectory,
+		"permission_mode", s.config.PermissionMode)
+
+	// Start the bridge process
+	if err := s.bridge.Start(); err != nil {
+		s.lastError = fmt.Sprintf("failed to start bridge: %v", err)
+		s.logger.Error("bridge start failed", "error", err)
+		return err
+	}
+
+	// Start event read loop
+	go s.eventLoop()
+
+	// Start bridge exit watcher
+	go s.watchBridgeExit()
+
+	// Start startup timeout timer
+	s.startupTimer = time.AfterFunc(s.startupTimeout, s.onStartupTimeout)
+
+	// Send create_session command to bridge
+	createCmd := protocol.CreateSessionCmd{
+		SessionID: s.id,
+		Config:    s.config,
+	}
+	if err := s.bridge.SendCreateSession(createCmd); err != nil {
+		s.lastError = fmt.Sprintf("failed to send create_session: %v", err)
+		s.logger.Error("send create_session failed", "error", err)
+		s.bridge.Stop(s.startupTimeout)
+		return err
+	}
+
+	return nil
+}
+
+// Stop stops the session gracefully.
+func (s *Session) Stop(timeout time.Duration) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	currentState := s.stateMachine.Current()
+	if currentState == StateStopped || currentState == StateError {
+		return nil // Already stopped
+	}
+
+	s.logger.Info("stopping session", "state", currentState)
+
+	// Cancel startup timer if still running
+	if s.startupTimer != nil {
+		s.startupTimer.Stop()
+		s.startupTimer = nil
+	}
+
+	// Transition state based on current state
+	var trigger Trigger
+	switch currentState {
+	case StateStarting, StateRunning, StateIdle, StateRestarting:
+		trigger = TriggerUserStop
+	default:
+		// Already in terminal state
+		return nil
+	}
+
+	if err := s.stateMachine.Transition(trigger); err != nil {
+		s.logger.Warn("state transition failed on stop", "error", err)
+	}
+
+	// Stop the bridge process
+	if err := s.bridge.Stop(timeout); err != nil {
+		s.logger.Warn("bridge stop returned error", "error", err)
+	}
+
+	// Close event channel
+	close(s.eventCh)
+
+	return nil
+}
+
+// SendMessage sends a message to the session.
+func (s *Session) SendMessage(message string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	currentState := s.stateMachine.Current()
+
+	// Validate state
+	if currentState != StateRunning && currentState != StateIdle {
+		return fmt.Errorf("cannot send message in state %s", currentState)
+	}
+
+	// If idle, transition to running
+	if currentState == StateIdle {
+		if err := s.stateMachine.Transition(TriggerNewMessage); err != nil {
+			return fmt.Errorf("state transition failed: %w", err)
+		}
+	}
+
+	// Send send_message command to bridge
+	sendCmd := protocol.SendMessageCmd{
+		SessionID: s.id,
+		Message:   message,
+	}
+	if err := s.bridge.SendSendMessage(sendCmd); err != nil {
+		return fmt.Errorf("failed to send message: %w", err)
+	}
+
+	s.logger.Debug("message sent", "length", len(message))
+	return nil
+}
+
+// ApprovePermission approves or denies a permission request.
+func (s *Session) ApprovePermission(toolUseID string, approved bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	currentState := s.stateMachine.Current()
+	if currentState != StateRunning && currentState != StateIdle {
+		return fmt.Errorf("cannot approve permission in state %s", currentState)
+	}
+
+	// Send approve_permission command to bridge
+	approveCmd := protocol.ApprovePermissionCmd{
+		SessionID: s.id,
+		ToolUseID: toolUseID,
+		Approved:  approved,
+	}
+	if err := s.bridge.SendApprovePermission(approveCmd); err != nil {
+		return fmt.Errorf("failed to approve permission: %w", err)
+	}
+
+	s.logger.Debug("permission decision sent", "tool_use_id", toolUseID, "approved", approved)
+	return nil
+}
+
+// Abort aborts the current operation.
+func (s *Session) Abort() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	currentState := s.stateMachine.Current()
+	if currentState != StateRunning && currentState != StateIdle {
+		return fmt.Errorf("cannot abort in state %s", currentState)
+	}
+
+	// Send abort command to bridge
+	abortCmd := protocol.AbortCmd{
+		SessionID: s.id,
+	}
+	if err := s.bridge.SendAbort(abortCmd); err != nil {
+		return fmt.Errorf("failed to send abort: %w", err)
+	}
+
+	s.logger.Info("abort sent")
+	return nil
+}
+
+// Info returns a read-only snapshot of the session state.
+func (s *Session) Info() SessionInfo {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	return SessionInfo{
+		ID:             s.id,
+		State:          s.stateMachine.Current(),
+		WorkDir:        s.config.WorkingDirectory,
+		PermissionMode: string(s.config.PermissionMode),
+		SDKSessionID:   s.sdkSessionID,
+		CreatedAt:      s.createdAt,
+		Error:          s.lastError,
+	}
+}
+
+// Subscribe adds an event subscriber callback.
+// The callback receives raw JSON events from the bridge.
+// This is used for WebSocket relay in future phases.
+func (s *Session) Subscribe(fn func(json.RawMessage)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.subscribers = append(s.subscribers, fn)
+}
+
+// eventLoop reads events from the bridge and routes them by type.
+func (s *Session) eventLoop() {
+	for {
+		rawEvent, err := s.bridge.ReadEvent()
+		if err != nil {
+			s.logger.Warn("event read failed", "error", err)
+			break
+		}
+
+		// Parse event type
+		var eventType struct {
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(rawEvent, &eventType); err != nil {
+			s.logger.Warn("failed to parse event type", "error", err)
+			continue
+		}
+
+		s.logger.Debug("event received", "type", eventType.Type)
+
+		// Route event by type
+		switch eventType.Type {
+		case "bridge_ready":
+			s.handleBridgeReady(rawEvent)
+
+		case "session_ready":
+			s.handleSessionReady(rawEvent)
+
+		case "message":
+			s.forwardToSubscribers(rawEvent)
+
+		case "permission_request":
+			s.forwardToSubscribers(rawEvent)
+
+		case "ask_user":
+			s.forwardToSubscribers(rawEvent)
+
+		case "session_complete":
+			s.handleSessionComplete(rawEvent)
+
+		case "session_error":
+			s.handleSessionError(rawEvent)
+
+		case "heartbeat":
+			s.handleHeartbeat(rawEvent)
+
+		default:
+			s.logger.Debug("unknown event type", "type", eventType.Type)
+			// Still forward to subscribers
+			s.forwardToSubscribers(rawEvent)
+		}
+	}
+}
+
+// handleBridgeReady handles the bridge_ready event.
+func (s *Session) handleBridgeReady(rawEvent json.RawMessage) {
+	s.logger.Debug("bridge ready event received")
+	// Bridge ready is logged but doesn't change session state
+	// Session state changes when we receive session_ready
+}
+
+// handleSessionReady handles the session_ready event.
+func (s *Session) handleSessionReady(rawEvent json.RawMessage) {
+	var event protocol.SessionReadyEvent
+	if err := json.Unmarshal(rawEvent, &event); err != nil {
+		s.logger.Error("failed to parse session_ready", "error", err)
+		return
+	}
+
+	s.mu.Lock()
+	s.sdkSessionID = event.SDKSessionID
+
+	// Cancel startup timer
+	if s.startupTimer != nil {
+		s.startupTimer.Stop()
+		s.startupTimer = nil
+	}
+	close(s.bridgeReadyCh)
+	s.mu.Unlock()
+
+	// Transition to running
+	if err := s.stateMachine.Transition(TriggerBridgeReady); err != nil {
+		s.logger.Warn("state transition to running failed", "error", err)
+		return
+	}
+
+	s.logger.Info("session ready", "sdk_session_id", event.SDKSessionID)
+
+	// Forward to subscribers
+	s.forwardToSubscribers(rawEvent)
+}
+
+// handleSessionComplete handles the session_complete event.
+func (s *Session) handleSessionComplete(rawEvent json.RawMessage) {
+	s.logger.Info("session complete event received")
+
+	s.mu.Lock()
+	// Cancel startup timer if still running
+	if s.startupTimer != nil {
+		s.startupTimer.Stop()
+		s.startupTimer = nil
+	}
+	s.mu.Unlock()
+
+	// Transition to stopped
+	if err := s.stateMachine.Transition(TriggerUserStop); err != nil {
+		s.logger.Warn("state transition to stopped failed", "error", err)
+	}
+
+	// Forward to subscribers
+	s.forwardToSubscribers(rawEvent)
+}
+
+// handleSessionError handles the session_error event.
+func (s *Session) handleSessionError(rawEvent json.RawMessage) {
+	var event protocol.SessionErrorEvent
+	if err := json.Unmarshal(rawEvent, &event); err != nil {
+		s.logger.Error("failed to parse session_error", "error", err)
+		return
+	}
+
+	s.mu.Lock()
+	s.lastError = fmt.Sprintf("%s: %s", event.Error.Code, event.Error.Message)
+	// Cancel startup timer if still running
+	if s.startupTimer != nil {
+		s.startupTimer.Stop()
+		s.startupTimer = nil
+	}
+	s.mu.Unlock()
+
+	s.logger.Error("session error", "code", event.Error.Code, "message", event.Error.Message)
+
+	// Transition to error state
+	if err := s.stateMachine.Transition(TriggerBridgeCrash); err != nil {
+		s.logger.Warn("state transition to error failed", "error", err)
+	}
+
+	// Forward to subscribers
+	s.forwardToSubscribers(rawEvent)
+}
+
+// handleHeartbeat handles the heartbeat event.
+func (s *Session) handleHeartbeat(rawEvent json.RawMessage) {
+	var event protocol.HeartbeatEvent
+	if err := json.Unmarshal(rawEvent, &event); err != nil {
+		s.logger.Debug("failed to parse heartbeat", "error", err)
+		return
+	}
+	s.logger.Debug("heartbeat received", "timestamp", event.Timestamp)
+	// Heartbeats update last heartbeat timestamp implicitly
+	// We don't forward heartbeats to subscribers to reduce noise
+}
+
+// forwardToSubscribers forwards an event to all subscribers.
+func (s *Session) forwardToSubscribers(rawEvent json.RawMessage) {
+	s.mu.RLock()
+	subs := make([]func(json.RawMessage), len(s.subscribers))
+	copy(subs, s.subscribers)
+	s.mu.RUnlock()
+
+	for _, sub := range subs {
+		// Call subscriber in goroutine to avoid blocking
+		go sub(rawEvent)
+	}
+}
+
+// onStateTransition is called when a state transition occurs.
+func (s *Session) onStateTransition(from, to SessionState, trigger Trigger) {
+	s.logger.Info("state transition",
+		"from", from,
+		"to", to,
+		"trigger", trigger)
+}
+
+// watchBridgeExit watches the bridge process and transitions to error if it exits unexpectedly.
+func (s *Session) watchBridgeExit() {
+	<-s.bridge.Done()
+
+	s.mu.RLock()
+	currentState := s.stateMachine.Current()
+	isStartupTimerRunning := s.startupTimer != nil
+	s.mu.RUnlock()
+
+	// If we're in a terminal state or session was stopped, exit is expected
+	if currentState == StateStopped || currentState == StateError {
+		return
+	}
+
+	// If startup timer is still running, the bridge crashed during startup
+	if isStartupTimerRunning {
+		s.logger.Warn("bridge exited during startup")
+		s.mu.Lock()
+		if s.startupTimer != nil {
+			s.startupTimer.Stop()
+			s.startupTimer = nil
+		}
+		s.lastError = "bridge process exited during startup"
+		s.mu.Unlock()
+
+		if err := s.stateMachine.Transition(TriggerBridgeCrash); err != nil {
+			s.logger.Warn("state transition to error failed", "error", err)
+		}
+		return
+	}
+
+	// Bridge exited unexpectedly while running
+	s.logger.Warn("bridge exited unexpectedly")
+	s.mu.Lock()
+	s.lastError = "bridge process exited unexpectedly"
+	s.mu.Unlock()
+
+	if err := s.stateMachine.Transition(TriggerBridgeCrash); err != nil {
+		s.logger.Warn("state transition to error failed", "error", err)
+	}
+}
+
+// onStartupTimeout is called when the startup timeout expires.
+func (s *Session) onStartupTimeout() {
+	s.mu.RLock()
+	currentState := s.stateMachine.Current()
+	s.mu.RUnlock()
+
+	if currentState == StateStarting {
+		s.logger.Error("startup timeout reached")
+		s.mu.Lock()
+		s.lastError = "startup timeout - bridge did not become ready"
+		s.mu.Unlock()
+
+		if err := s.stateMachine.Transition(TriggerBridgeCrash); err != nil {
+			s.logger.Warn("state transition to error failed", "error", err)
+		}
+
+		// Stop the bridge
+		go s.bridge.Stop(5 * time.Second)
+	}
+}
+
+// IsRunning returns true if the session is in a running state.
+func (s *Session) IsRunning() bool {
+	currentState := s.stateMachine.Current()
+	return currentState == StateRunning || currentState == StateIdle
+}
+
+// IsTerminal returns true if the session is in a terminal state.
+func (s *Session) IsTerminal() bool {
+	return s.stateMachine.IsTerminal()
+}

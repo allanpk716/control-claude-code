@@ -317,6 +317,30 @@ func (b *BridgeProcess) SendAbort(cmd protocol.AbortCmd) error {
 	})
 }
 
+// SendApprovePermission sends an approve_permission command to the bridge.
+func (b *BridgeProcess) SendApprovePermission(cmd protocol.ApprovePermissionCmd) error {
+	return b.WriteCommand(protocol.BridgeCommand{
+		Type:    protocol.CommandApprovePermission,
+		Payload: mustMarshalJSON(cmd),
+	})
+}
+
+// SendSetPermissionMode sends a set_permission_mode command to the bridge.
+func (b *BridgeProcess) SendSetPermissionMode(cmd protocol.SetPermissionModeCmd) error {
+	return b.WriteCommand(protocol.BridgeCommand{
+		Type:    protocol.CommandSetPermissionMode,
+		Payload: mustMarshalJSON(cmd),
+	})
+}
+
+// SendAnswerQuestion sends an answer_question command to the bridge.
+func (b *BridgeProcess) SendAnswerQuestion(cmd protocol.AnswerQuestionCmd) error {
+	return b.WriteCommand(protocol.BridgeCommand{
+		Type:    protocol.CommandAnswerQuestion,
+		Payload: mustMarshalJSON(cmd),
+	})
+}
+
 // mustMarshalJSON marshals a value to JSON, panicking on error.
 func mustMarshalJSON(v any) json.RawMessage {
 	data, err := json.Marshal(v)
