@@ -11,6 +11,24 @@ import (
 	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
 )
 
+// WSHub is the interface for WebSocket Hub operations.
+// This interface is implemented by ws.Hub to avoid circular dependencies.
+type WSHub interface {
+	// Register registers a WebSocket client with the hub.
+	// The client parameter is expected to be *ws.Client.
+	Register(client interface{})
+	// Broadcast sends a message to all connected clients except the excluded one.
+	Broadcast(message []byte, excludeClientID string)
+	// BroadcastAll sends a message to all connected clients.
+	BroadcastAll(message []byte)
+	// ClientCount returns the number of connected clients.
+	ClientCount() int
+	// HasClients returns true if there are any connected clients.
+	HasClients() bool
+	// Close closes all client connections and clears the hub.
+	Close()
+}
+
 // SessionInfo is a read-only snapshot of session state for API consumers.
 type SessionInfo struct {
 	ID             string        `json:"id"`
@@ -40,6 +58,10 @@ type Session struct {
 	startupTimeout time.Duration
 	startupTimer   *time.Timer
 	bridgeReadyCh  chan struct{}
+
+	// WebSocket Hub for managing client connections
+	// Created lazily on first client connection
+	wsHub WSHub
 }
 
 // NewSession creates a new Session instance.
@@ -157,6 +179,11 @@ func (s *Session) Stop(timeout time.Duration) error {
 	// Stop the bridge process
 	if err := s.bridge.Stop(timeout); err != nil {
 		s.logger.Warn("bridge stop returned error", "error", err)
+	}
+
+	// Close WebSocket Hub if it exists
+	if s.wsHub != nil {
+		s.wsHub.Close()
 	}
 
 	// Close event channel
@@ -514,4 +541,92 @@ func (s *Session) IsRunning() bool {
 // IsTerminal returns true if the session is in a terminal state.
 func (s *Session) IsTerminal() bool {
 	return s.stateMachine.IsTerminal()
+}
+
+// SetWSHub sets the WebSocket Hub for this session.
+// This should be called by the SessionManager when a Hub is created.
+func (s *Session) SetWSHub(hub WSHub) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.wsHub = hub
+}
+
+// GetWSHub returns the WebSocket Hub for this session.
+// Returns nil if no Hub has been set.
+func (s *Session) GetWSHub() WSHub {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.wsHub
+}
+
+// RegisterWSClient registers a WebSocket client with the session's Hub.
+// The client parameter is expected to be *ws.Client.
+// Returns false if no Hub is available.
+func (s *Session) RegisterWSClient(client interface{}) bool {
+	s.mu.RLock()
+	hub := s.wsHub
+	s.mu.RUnlock()
+
+	if hub == nil {
+		return false
+	}
+
+	hub.Register(client)
+	return true
+}
+
+// BroadcastToWSClients broadcasts a message to all connected WebSocket clients.
+// If excludeClientID is not empty, that client will not receive the message.
+// This is a no-op if no Hub is available.
+func (s *Session) BroadcastToWSClients(message []byte, excludeClientID string) {
+	s.mu.RLock()
+	hub := s.wsHub
+	s.mu.RUnlock()
+
+	if hub == nil {
+		return
+	}
+
+	hub.Broadcast(message, excludeClientID)
+}
+
+// BroadcastToAllWSClients broadcasts a message to all connected WebSocket clients.
+// This is a no-op if no Hub is available.
+func (s *Session) BroadcastToAllWSClients(message []byte) {
+	s.mu.RLock()
+	hub := s.wsHub
+	s.mu.RUnlock()
+
+	if hub == nil {
+		return
+	}
+
+	hub.BroadcastAll(message)
+}
+
+// WSClientsCount returns the number of connected WebSocket clients.
+// Returns 0 if no Hub is available.
+func (s *Session) WSClientsCount() int {
+	s.mu.RLock()
+	hub := s.wsHub
+	s.mu.RUnlock()
+
+	if hub == nil {
+		return 0
+	}
+
+	return hub.ClientCount()
+}
+
+// HasWSClients returns true if there are any connected WebSocket clients.
+func (s *Session) HasWSClients() bool {
+	s.mu.RLock()
+	hub := s.wsHub
+	s.mu.RUnlock()
+
+	if hub == nil {
+		return false
+	}
+
+	return hub.HasClients()
 }

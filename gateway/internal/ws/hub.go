@@ -48,21 +48,29 @@ func (h *Hub) SetOnClientDisconnect(handler func(clientID string)) {
 
 // Register adds a client to the hub and starts its pumps.
 // The client will receive messages broadcast to the hub.
-func (h *Hub) Register(client *Client) {
+// This method accepts interface{} to satisfy the session.WSHub interface.
+// The client parameter must be of type *Client.
+func (h *Hub) Register(client interface{}) {
+	c, ok := client.(*Client)
+	if !ok {
+		h.logger.Error("invalid client type passed to Register")
+		return
+	}
+
 	h.mu.Lock()
-	h.clients[client.ID()] = client
+	h.clients[c.ID()] = c
 	h.mu.Unlock()
 
 	// Set up message handler for the client
 	if h.onMessage != nil {
-		client.SetOnMessage(h.onMessage)
+		c.SetOnMessage(h.onMessage)
 	}
 
 	// Start the client's read and write pumps
-	client.Run()
+	c.Run()
 
 	h.logger.Info("client connected",
-		"clientId", client.ID(),
+		"clientId", c.ID(),
 		"clientCount", h.ClientCount())
 }
 
