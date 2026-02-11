@@ -270,6 +270,109 @@ func (h *Handler) DeleteSession(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// ApprovePermissionRequest represents the request body for approving/denying permissions.
+type ApprovePermissionRequest struct {
+	ToolUseID string `json:"toolUseId"`
+	Approved  bool   `json:"approved"`
+}
+
+// ApprovePermission handles POST /api/v1/sessions/{id}/approve requests.
+func (h *Handler) ApprovePermission(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract session ID from URL
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	// Decode JSON body
+	var req ApprovePermissionRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		h.logger.WarnContext(ctx, "failed to decode request", "error", err)
+		respondError(w, http.StatusBadRequest, "INVALID_JSON", "Invalid JSON in request body")
+		return
+	}
+
+	// Validate required field: toolUseId
+	if req.ToolUseID == "" {
+		h.logger.DebugContext(ctx, "missing toolUseId")
+		respondError(w, http.StatusBadRequest, "MISSING_FIELD", "toolUseId is required")
+		return
+	}
+
+	// Approve permission via manager
+	err := h.manager.ApprovePermission(sessionID, req.ToolUseID, req.Approved)
+	if err != nil {
+		errMsg := err.Error()
+
+		// Check for not found error
+		if strings.Contains(errMsg, "not found") {
+			h.logger.DebugContext(ctx, "session not found", "id", sessionID)
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+
+		// Check for not running error
+		if strings.Contains(errMsg, "cannot approve permission in state") {
+			h.logger.DebugContext(ctx, "session not in running state", "id", sessionID)
+			respondError(w, http.StatusConflict, "SESSION_NOT_RUNNING", errMsg)
+			return
+		}
+
+		// Generic error
+		h.logger.ErrorContext(ctx, "failed to approve permission", "id", sessionID, "error", err)
+		respondError(w, http.StatusInternalServerError, "APPROVE_FAILED", errMsg)
+		return
+	}
+
+	h.logger.InfoContext(ctx, "permission approved", "id", sessionID, "tool_use_id", req.ToolUseID, "approved", req.Approved)
+	respondJSON(w, http.StatusOK, map[string]bool{"approved": true})
+}
+
+// AbortSession handles POST /api/v1/sessions/{id}/abort requests.
+func (h *Handler) AbortSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract session ID from URL
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	// Abort session via manager
+	err := h.manager.Abort(sessionID)
+	if err != nil {
+		errMsg := err.Error()
+
+		// Check for not found error
+		if strings.Contains(errMsg, "not found") {
+			h.logger.DebugContext(ctx, "session not found", "id", sessionID)
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+
+		// Check for not running error
+		if strings.Contains(errMsg, "cannot abort in state") {
+			h.logger.DebugContext(ctx, "session not in running state", "id", sessionID)
+			respondError(w, http.StatusConflict, "SESSION_NOT_RUNNING", errMsg)
+			return
+		}
+
+		// Generic error
+		h.logger.ErrorContext(ctx, "failed to abort session", "id", sessionID, "error", err)
+		respondError(w, http.StatusInternalServerError, "ABORT_FAILED", errMsg)
+		return
+	}
+
+	h.logger.InfoContext(ctx, "session aborted", "id", sessionID)
+	respondJSON(w, http.StatusOK, map[string]string{"status": "aborted"})
+}
+
 // RegisterRoutes registers all session management routes on the given router.
 func (h *Handler) RegisterRoutes(r chi.Router) {
 	r.Route("/api/v1", func(r chi.Router) {
@@ -280,6 +383,8 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 			r.Route("/{id}", func(r chi.Router) {
 				r.Get("/", h.GetSession)
 				r.Delete("/", h.DeleteSession)
+				r.Post("/approve", h.ApprovePermission)
+				r.Post("/abort", h.AbortSession)
 			})
 		})
 	})
