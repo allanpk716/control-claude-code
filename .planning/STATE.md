@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 2 of 10 (REST API & Persistence)
-Plan: 2 of 3 (COMPLETE)
-Status: Wave 2 完成，准备执行 Wave 3
-Last activity: 2026-02-11 - Completed 02-02-PLAN.md
+Plan: 3 of 3 (COMPLETE)
+Status: Phase 2 Complete
+Last activity: 2026-02-12 - Completed 02-03-PLAN.md
 
-Progress: [██████░░░░] 27%
+Progress: [████████░░] 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 8.7 min
-- Total execution time: 1.01 hours
+- Total plans completed: 10
+- Average duration: 7.5 min
+- Total execution time: 1.25 hours
 
 **By Phase:**
 
 | Phase | Plans | Complete | Total | Avg/Plan |
 |-------|---------|----------|--------|------------|
 | 01    | 5       | 5        | 10.2 min   |
-| 02    | 2       | 3        | 5 min       |
+| 02    | 3       | 3        | 3.3 min    |
 
 **Recent Trend:**
-- Last 7 plans: 01-01 (8 min), 01-02 (12 min), 01-03 (8 min), 01-04 (11 min), 01-05 (14 min), 02-01 (2 min), 02-02 (5 min)
-- Trend: Steady progress
+- Last 3 plans: 02-01 (2 min), 02-02 (5 min), 02-03 (3 min)
+- Trend: Accelerating as patterns established
 
 *Updated after each plan completion*
 
@@ -67,6 +67,10 @@ Recent decisions affecting current work:
 - [02-02]: Response wrapper {"data": ...} for consistent success responses
 - [02-02]: Middleware stack: RequestID → RealIP → Logger → Recoverer → CleanPath → 60s Timeout
 - [02-02]: Default pagination: page=1, limit=20 (max 100)
+- [02-03]: HTTP server integrated in main.go with graceful shutdown (server 30s timeout, then manager)
+- [02-03]: FS query V1 basic: file info + directory listing, no recursion/symlinks/permissions (deferred)
+- [02-03]: camelCase JSON fields for all API structs (toolUseId, sessionId, createdAt, etc.)
+- [02-03]: Permission endpoints return 404 SESSION_NOT_FOUND, 409 SESSION_NOT_RUNNING for state errors
 
 ### Pending Todos
 
@@ -78,6 +82,7 @@ None
 
 ## Session Continuity
 
-Last session: 2026-02-11
-Current activity: Executing Phase 02 Wave 3 (02-03: Permission/FS handlers + server integration)
+Last session: 2026-02-12
+Current activity: Phase 2 (REST API & Persistence) COMPLETE
 Resume file: None
+Next phase: 03-websocket-communication (WebSocket event streaming)
