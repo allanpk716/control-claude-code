@@ -35,12 +35,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can see the current status of each managed process (running, stopped, error)
   4. Gateway automatically detects a crashed Claude Code process and restarts it
   5. Multiple Claude Code processes can run simultaneously, each in its own project directory
-**Plans**: TBD
+**Plans:** 5 plans
 
 Plans:
-- [ ] 01-01: Go project scaffold, build system, cross-platform process abstraction
-- [ ] 01-02: Claude Code CLI interaction protocol (stdin/stdout/stderr parsing)
-- [ ] 01-03: Session manager — multi-process lifecycle, crash detection, auto-restart
+- [ ] 01-01-PLAN.md — Monorepo scaffold, Go project, YAML config, protocol codec
+- [ ] 01-02-PLAN.md — Node.js SDK Bridge (Claude Agent SDK wrapper)
+- [ ] 01-03-PLAN.md — Session state machine (TDD, 6-state FSM)
+- [ ] 01-04-PLAN.md — Cross-platform process management + bridge embedding
+- [ ] 01-05-PLAN.md — Session manager, SQLite store, gateway integration
 
 ### Phase 2: REST API & Persistence
 **Goal**: External clients can manage sessions and query state through HTTP endpoints, with configuration persisted in SQLite
@@ -199,7 +201,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Gateway Foundation | 0/3 | Not started | - |
+| 1. Gateway Foundation | 0/5 | Planning complete | - |
 | 2. REST API & Persistence | 0/3 | Not started | - |
 | 3. WebSocket Communication | 0/4 | Not started | - |
 | 4. Authentication & Security | 0/2 | Not started | - |
