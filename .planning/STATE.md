@@ -5,33 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 1 — Gateway Foundation
+**Current focus:** Phase 1 — Gateway Foundation (COMPLETE)
 
 ## Current Position
 
 Phase: 1 of 10 (Gateway Foundation)
-Plan: Wave 2/3 — 正在执行 01-05
-Status: Wave 1 完成 (01-01, 01-02, 01-03, 01-04)
-Last activity: Wave 1 完成 - Go 基础、SDK Bridge、状态机、进程管理已实现
+Plan: 5 of 5 (COMPLETE)
+Status: Phase 1 完成 - 所有 5 个计划已完成
+Last activity: Phase 1 完成 - 会话管理器、SQLite 存储、网关集成已实现
 
-Progress: [████░░░░░░] 13%
+Progress: [█████░░░░░] 17%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 9.75 min
-- Total execution time: 0.65 hours
+- Total plans completed: 5
+- Average duration: 10.2 min
+- Total execution time: 0.85 hours
 
 **By Phase:**
 
 | Phase | Plans | Complete | Total | Avg/Plan |
 |-------|---------|----------|--------|------------|
-| 01    | 4       | 10       | 9.75 min    |
+| 01    | 5       | 5        | 10.2 min   |
 
 **Recent Trend:**
-- Last 4 plans: 01-01 (8 min), 01-02 (12 min), 01-03 (8 min), 01-04 (11 min)
-- Trend: Steady progress, on track for Phase 1 completion
+- Last 5 plans: 01-01 (8 min), 01-02 (12 min), 01-03 (8 min), 01-04 (11 min), 01-05 (14 min)
+- Trend: Steady progress, Phase 1 complete
 
 *Updated after each plan completion*
 
@@ -57,17 +57,44 @@ Recent decisions affecting current work:
 - [01-04]: Job Object ERROR_ACCESS_DENIED handled gracefully - process managed by manual termination
 - [01-04]: Unique temp directory per extraction using os.MkdirTemp with cc-bridge-* prefix
 - [01-04]: Force-kill fallback after graceful timeout to prevent hangs
+- [01-05]: Event subscriber pattern (pub/sub) for multi-client WebSocket support
+- [01-05]: Store interface defined in session package to break circular dependency
+- [01-05]: StoredSession type alias for cross-package interface compatibility
+- [01-05]: Session.Info() returns value not pointer to avoid race conditions
 
 ### Pending Todos
 
-None yet.
+None - Phase 1 完成，准备进入 Phase 2: REST API
 
 ### Blockers/Concerns
 
-None - Wave 1 完成 (01-01, 01-02, 01-03, 01-04)。准备进入 Wave 2 (01-05, 01-06)。
+None - Phase 1 完成，无阻塞问题
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Completed 01-04-PLAN.md (跨平台进程管理 + 桥接嵌入)
+Stopped at: Completed 01-05-PLAN.md (会话管理器、SQLite 存储、网关集成)
 Resume file: None
+
+## Phase 1 Summary
+
+Phase 1 (Gateway Foundation) is complete. All 5 plans successfully executed:
+
+1. **01-01**: Monorepo scaffold & Go project foundation (8 min)
+2. **01-02**: Node.js SDK Bridge (12 min)
+3. **01-03**: Session state machine (8 min, verified)
+4. **01-04**: Cross-platform process management (11 min)
+5. **01-05**: Session manager + SQLite store + gateway integration (14 min)
+
+**Delivered:**
+- Go gateway with standard project layout
+- JSON Lines protocol for Go <-> Bridge communication
+- YAML configuration with defaults
+- Node.js SDK Bridge with Claude Agent SDK
+- 6-state session FSM with table-driven transitions
+- Cross-platform process management (Job Objects on Windows, process groups on Unix)
+- Session manager with multi-session coordination
+- SQLite persistence for session configs and preferences
+- Graceful shutdown with SIGINT/SIGTERM handling
+
+**Next Phase:** Phase 2 - REST API with Gin framework, authentication middleware, and WebSocket integration
