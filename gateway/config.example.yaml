@@ -1,0 +1,38 @@
+# Claude Code Gateway Configuration
+# Copy this file to config.yaml and customize as needed
+
+server:
+  # Host address to bind the HTTP server to
+  # Use "0.0.0.0" to allow LAN access, "127.0.0.1" for local only
+  host: "127.0.0.1"
+
+  # Port number for the HTTP server
+  port: 8080
+
+process:
+  # Maximum number of concurrent Claude Code sessions
+  max_sessions: 5
+
+  # Timeout in seconds for a session to start
+  startup_timeout_seconds: 30
+
+  # Timeout in seconds for graceful session shutdown
+  # Force kill after this timeout
+  stop_timeout_seconds: 10
+
+  # Idle timeout in minutes - session considered idle after no activity
+  idle_timeout_minutes: 30
+
+  # Health check interval in seconds for bridge processes
+  health_check_seconds: 30
+
+store:
+  # Path to the SQLite database for session persistence
+  path: "./data/gateway.db"
+
+log:
+  # Log level: debug, info, warn, error
+  level: "info"
+
+  # Directory for log files
+  dir: "./logs"

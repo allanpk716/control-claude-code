@@ -1,0 +1,27 @@
+{
+  "name": "control-claude-code",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code Web Controller - Gateway + Embedded Components",
+  "workspaces": [
+    "sdk-bridge/*",
+    "components/*"
+  ],
+  "scripts": {
+    "dev": "echo 'Development script to be implemented in future phases'",
+    "build": "echo 'Build script to be implemented in future phases'",
+    "test": "echo 'Test script to be implemented in future phases'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/allanpk716/control-claude-code.git"
+  },
+  "keywords": [
+    "claude-code",
+    "anthropic",
+    "ai-assistant",
+    "gateway"
+  ],
+  "author": "",
+  "license": "MIT"
+}
