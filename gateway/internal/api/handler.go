@@ -1,12 +1,16 @@
 package api
 
 import (
+	"encoding/json"
 	"log/slog"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/store"
+	"github.com/google/uuid"
 )
 
 // Handler handles HTTP requests for session management.
@@ -85,3 +89,116 @@ func (r *CreateSessionRequest) toSessionConfig() protocol.SessionConfig {
 		Model:            r.Model,
 	}
 }
+
+// CreateSession handles POST /api/v1/sessions requests.
+func (h *Handler) CreateSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Decode JSON body
+	var req CreateSessionRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		h.logger.WarnContext(ctx, "failed to decode request", "error", err)
+		respondError(w, http.StatusBadRequest, "INVALID_JSON", "Invalid JSON in request body")
+		return
+	}
+
+	// Validate required field: workingDirectory
+	if req.WorkingDirectory == "" {
+		h.logger.DebugContext(ctx, "missing working directory")
+		respondError(w, http.StatusBadRequest, "MISSING_FIELD", "workingDirectory is required")
+		return
+	}
+
+	// Generate session ID
+	sessionID := uuid.New().String()
+
+	// Build session config
+	config := req.toSessionConfig()
+
+	// Create session via manager
+	info, err := h.manager.CreateSession(sessionID, config)
+	if err != nil {
+		errMsg := err.Error()
+
+		// Check for specific error types by message content
+		// SessionManager returns specific error messages
+		if strings.Contains(errMsg, "max sessions limit") {
+			h.logger.WarnContext(ctx, "max sessions reached", "error", err)
+			respondError(w, http.StatusBadRequest, "MAX_SESSIONS", errMsg)
+			return
+		}
+		if strings.Contains(errMsg, "already exists") {
+			h.logger.WarnContext(ctx, "session already exists", "id", sessionID)
+			respondError(w, http.StatusConflict, "SESSION_EXISTS", errMsg)
+			return
+		}
+
+		// Generic error
+		h.logger.ErrorContext(ctx, "failed to create session", "error", err)
+		respondError(w, http.StatusInternalServerError, "SESSION_CREATE_FAILED", errMsg)
+		return
+	}
+
+	h.logger.InfoContext(ctx, "session created", "id", sessionID)
+	respondJSON(w, http.StatusCreated, toSessionResponse(*info))
+}
+
+
+// ListSessions handles GET /api/v1/sessions requests.
+func (h *Handler) ListSessions(w http.ResponseWriter, r *http.Request) {
+	// Parse pagination parameters
+	pagination := parsePagination(r)
+
+	// Get all sessions from manager
+	sessions := h.manager.ListSessions()
+
+	// Convert to response format
+	responses := make([]sessionResponse, len(sessions))
+	for i, sess := range sessions {
+		responses[i] = toSessionResponse(sess)
+	}
+
+	// Apply pagination
+	total := len(responses)
+	startIdx := (pagination.Page - 1) * pagination.Limit
+	endIdx := startIdx + pagination.Limit
+
+	// Bounds checking
+	if startIdx < 0 {
+		startIdx = 0
+	}
+	if startIdx >= total {
+		startIdx = total
+	}
+	if endIdx > total {
+		endIdx = total
+	}
+
+	// Slice for pagination
+	var pagedSessions []sessionResponse
+	if startIdx < endIdx {
+		pagedSessions = responses[startIdx:endIdx]
+	} else {
+		pagedSessions = []sessionResponse{}
+	}
+
+	// Calculate total pages
+	totalPages := (total + pagination.Limit - 1) / pagination.Limit
+	if totalPages == 0 {
+		totalPages = 1
+	}
+
+	// Build paginated response
+	response := PaginatedResponse{
+		Data: pagedSessions,
+		Pagination: &PaginationInfo{
+			Page:       pagination.Page,
+			Limit:      pagination.Limit,
+			Total:      total,
+			TotalPages: totalPages,
+		},
+	}
+
+	respondJSON(w, http.StatusOK, response)
+}
+
