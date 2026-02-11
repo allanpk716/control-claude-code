@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 2 — REST API & Persistence
+**Current focus:** Phase 3 — WebSocket Communication
 
 ## Current Position
 
 Phase: 3 of 10 (WebSocket Communication)
-Plan: Not started
-Status: Phase 2 Complete
-Last activity: 2026-02-12 - Phase 2 completed
+Plan: 01 of 5 complete
+Status: In progress
+Last activity: 2026-02-12 - Completed 03-01-PLAN.md
 
 Progress: [█████████░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 14
-- Average duration: 7.1 min
-- Total execution time: 1.66 hours
+- Total plans completed: 15
+- Average duration: 6.9 min
+- Total execution time: 1.73 hours
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [█████████░] 50%
 |-------|---------|----------|--------|------------|
 | 01    | 5       | 5        | 10.2 min   |
 | 02    | 4       | 4        | 3.5 min    |
+| 03    | 1       | 5        | 4 min      |
 
 **Recent Trend:**
-- Last 3 plans: 02-02 (5 min), 02-03 (3 min), 02-04 (6 min)
-- Trend: Maintaining velocity with feature completion
+- Last 3 plans: 02-04 (6 min), 03-01 (4 min)
+- Trend: Maintaining velocity with WebSocket foundation
 
 *Updated after each plan completion*
 
@@ -77,6 +78,11 @@ Recent decisions affecting current work:
 - [02-04]: Session restore from SQLite on gateway startup - sessions in stopped state persist
 - [02-04]: StopSession keeps session in map (stopped state); DeleteSession fully removes
 - [02-04]: Restore failure is non-blocking - gateway continues startup with warning
+- [03-01]: UUID v4 for WebSocket message and client IDs
+- [03-01]: camelCase JSON tags for WebSocket message payloads (toolUseId, messageId)
+- [03-01]: WebSocket-level PingMessage (not application-level ping) for connection health
+- [03-01]: Non-blocking Send() drops messages on full channel to prevent Hub blocking
+- [03-01]: readPump/writePump pattern for concurrent-safe WebSocket (single reader/writer constraint)
 
 ### Pending Todos
 
@@ -89,6 +95,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 2 (REST API & Persistence) COMPLETE
+Current activity: Phase 3 (WebSocket Communication) - 03-01 complete
 Resume file: None
-Next phase: 03-websocket-communication (WebSocket event streaming)
+Next plan: 03-02 (Hub and WebSocket handler)
