@@ -449,8 +449,9 @@ func (s *Session) handleHeartbeat(rawEvent json.RawMessage) {
 	// We don't forward heartbeats to subscribers to reduce noise
 }
 
-// forwardToSubscribers forwards an event to all subscribers.
+// forwardToSubscribers forwards an event to all subscribers and broadcasts to WebSocket clients.
 func (s *Session) forwardToSubscribers(rawEvent json.RawMessage) {
+	// Forward to traditional subscribers
 	s.mu.RLock()
 	subs := make([]func(json.RawMessage), len(s.subscribers))
 	copy(subs, s.subscribers)
@@ -460,6 +461,44 @@ func (s *Session) forwardToSubscribers(rawEvent json.RawMessage) {
 		// Call subscriber in goroutine to avoid blocking
 		go sub(rawEvent)
 	}
+
+	// Parse event type to check if it should be forwarded to WebSocket clients
+	var eventType struct {
+		Type protocol.EventType `json:"type"`
+	}
+	if err := json.Unmarshal(rawEvent, &eventType); err != nil {
+		s.logger.Warn("failed to parse event type for WebSocket broadcast", "error", err)
+		return
+	}
+
+	// Convert bridge event to WebSocket message
+	wsMsg, err := s.bridgeEventToWSMessage(eventType.Type, rawEvent)
+	if err != nil {
+		s.logger.Warn("failed to convert event to WebSocket message", "error", err, "type", eventType.Type)
+		return
+	}
+
+	// nil means event should not be forwarded (e.g., heartbeat)
+	if wsMsg == nil {
+		return
+	}
+
+	// Marshal the WebSocket message
+	msgBytes, err := json.Marshal(wsMsg)
+	if err != nil {
+		s.logger.Error("failed to marshal WebSocket message", "error", err)
+		return
+	}
+
+	// Broadcast to all WebSocket clients (empty string = no exclusion)
+	s.BroadcastToAllWSClients(msgBytes)
+
+	// Log broadcast at debug level
+	s.logger.Debug("broadcast to WebSocket clients",
+		"eventType", eventType.Type,
+		"wsMsgType", wsMsg.Type,
+		"clientCount", s.WSClientsCount(),
+		"msgSize", len(msgBytes))
 }
 
 // onStateTransition is called when a state transition occurs.
