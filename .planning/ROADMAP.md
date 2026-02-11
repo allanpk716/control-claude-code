@@ -54,12 +54,13 @@ Plans:
   3. Client can terminate a session via DELETE request and the underlying process is cleaned up
   4. Session configuration and user preferences survive gateway restart (persisted in SQLite)
   5. Client can query basic file system information for a session's working directory
-**Plans:** 3 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — HTTP API foundation with chi router, response helpers, and route registration
-- [ ] 02-02-PLAN.md — Session CRUD handlers (create, list, get, delete) with table-driven tests
-- [ ] 02-03-PLAN.md — Permission/FS handlers + HTTP server integration with graceful shutdown
+- [x] 02-01-PLAN.md — HTTP API foundation with chi router, response helpers, and route registration
+- [x] 02-02-PLAN.md — Session CRUD handlers (create, list, get, delete) with table-driven tests
+- [x] 02-03-PLAN.md — Permission/FS handlers + HTTP server integration with graceful shutdown
+- [ ] 02-04-PLAN.md — Session restoration from SQLite on gateway startup (gap closure)
 
 ### Phase 3: WebSocket Communication
 **Goal**: Clients have a reliable, real-time bidirectional channel to each session with automatic reconnection and no silent failures
@@ -202,7 +203,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Gateway Foundation | 5/5 | Complete | 2026-02-11 |
-| 2. REST API & Persistence | 0/3 | Not started | - |
+| 2. REST API & Persistence | 3/4 | In Progress | 2026-02-12 |
 | 3. WebSocket Communication | 0/4 | Not started | - |
 | 4. Authentication & Security | 0/2 | Not started | - |
 | 5. Frontend Scaffold & Connection Layer | 0/3 | Not started | - |
