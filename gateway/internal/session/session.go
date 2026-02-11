@@ -22,6 +22,10 @@ type WSHub interface {
 	Broadcast(message []byte, excludeClientID string)
 	// BroadcastAll sends a message to all connected clients.
 	BroadcastAll(message []byte)
+	// SendTo sends a message to a specific client.
+	// Returns true if the message was queued, false if the client doesn't exist
+	// or the channel was full.
+	SendTo(clientID string, message []byte) bool
 	// ClientCount returns the number of connected clients.
 	ClientCount() int
 	// HasClients returns true if there are any connected clients.
@@ -602,6 +606,7 @@ func (s *Session) GetWSHub() WSHub {
 // RegisterWSClient registers a WebSocket client with the session's Hub.
 // The client parameter is expected to be *ws.Client.
 // Returns false if no Hub is available.
+// After successful registration, sends current session state to the new client.
 func (s *Session) RegisterWSClient(client interface{}) bool {
 	s.mu.RLock()
 	hub := s.wsHub
@@ -611,8 +616,60 @@ func (s *Session) RegisterWSClient(client interface{}) bool {
 		return false
 	}
 
+	// Type assert to get client ID for state sync
+	wsClient, ok := client.(*ws.Client)
+	if !ok {
+		s.logger.Warn("invalid client type passed to RegisterWSClient")
+		return false
+	}
+
 	hub.Register(client)
+
+	// Send state sync to the new client
+	s.syncStateToClient(hub, wsClient.ID())
+
 	return true
+}
+
+// syncStateToClient sends the current session state to a specific client.
+// This gives new clients immediate context about the session.
+func (s *Session) syncStateToClient(hub WSHub, clientID string) {
+	s.mu.RLock()
+	currentState := s.stateMachine.Current()
+	workDir := s.config.WorkingDirectory
+	lastErr := s.lastError
+	s.mu.RUnlock()
+
+	// Build state change payload with session info
+	payload := ws.StateChangePayload{
+		State: string(currentState),
+		Error: lastErr,
+	}
+
+	// Create the WebSocket message
+	msg, err := ws.NewWSMessage(ws.WSMsgStateChange, payload)
+	if err != nil {
+		s.logger.Error("failed to create state sync message", "error", err)
+		return
+	}
+
+	// Marshal the message
+	msgBytes, err := json.Marshal(msg)
+	if err != nil {
+		s.logger.Error("failed to marshal state sync message", "error", err)
+		return
+	}
+
+	// Send to the specific client
+	if !hub.SendTo(clientID, msgBytes) {
+		s.logger.Warn("failed to send state sync to client", "clientId", clientID)
+		return
+	}
+
+	s.logger.Debug("state sync sent to client",
+		"clientId", clientID,
+		"state", currentState,
+		"workDir", workDir)
 }
 
 // BroadcastToWSClients broadcasts a message to all connected WebSocket clients.
