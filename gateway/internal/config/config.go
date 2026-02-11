@@ -17,8 +17,10 @@ type Config struct {
 
 // ServerConfig holds the HTTP server configuration.
 type ServerConfig struct {
-	Host string `yaml:"host"`
-	Port int    `yaml:"port"`
+	Host         string `yaml:"host"`
+	Port         int    `yaml:"port"`
+	ReadTimeout  int    `yaml:"read_timeout_seconds"`
+	WriteTimeout int    `yaml:"write_timeout_seconds"`
 }
 
 // ProcessConfig holds the process management configuration.
@@ -50,8 +52,10 @@ func (c *Config) BindAddr() string {
 func DefaultConfig() *Config {
 	return &Config{
 		Server: ServerConfig{
-			Host: "127.0.0.1",
-			Port: 8080,
+			Host:         "127.0.0.1",
+			Port:         8080,
+			ReadTimeout:  30,
+			WriteTimeout: 30,
 		},
 		Process: ProcessConfig{
 			MaxSessions:     5,

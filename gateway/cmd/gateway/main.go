@@ -4,12 +4,15 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
+	"github.com/allanpk716/control-claude-code/gateway/internal/api"
 	"github.com/allanpk716/control-claude-code/gateway/internal/config"
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/startup"
@@ -81,6 +84,29 @@ func main() {
 	// Create session manager
 	manager := session.NewSessionManager(cfg.Process, bridgePath, st, slog.Default())
 
+	// Create API handler
+	handler := api.NewHandler(manager, st, slog.Default())
+
+	// Create router and register routes
+	r := api.NewRouter()
+	handler.RegisterRoutes(r)
+
+	// Create HTTP server
+	server := &http.Server{
+		Addr:         cfg.BindAddr(),
+		Handler:      r,
+		ReadTimeout:  time.Duration(cfg.Server.ReadTimeout) * time.Second,
+		WriteTimeout: time.Duration(cfg.Server.WriteTimeout) * time.Second,
+	}
+
+	// Start HTTP server in goroutine
+	go func() {
+		slog.Info("HTTP server starting", "addr", server.Addr)
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			slog.Error("HTTP server error", "error", err)
+		}
+	}()
+
 	// Print startup summary
 	printStartupSummary(cfg, checks, bridgeMode)
 
@@ -97,6 +123,16 @@ func main() {
 
 	// Shutdown gracefully
 	slog.Info("Shutting down...")
+
+	// Shutdown HTTP server with 30 second timeout
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer shutdownCancel()
+
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		slog.Warn("HTTP server shutdown returned error", "error", err)
+	}
+
+	// Shutdown session manager
 	if err := manager.Shutdown(); err != nil {
 		slog.Warn("Manager shutdown returned error", "error", err)
 	}
@@ -132,7 +168,7 @@ func printStartupSummary(cfg *config.Config, checks *startup.CheckResult, bridge
 	fmt.Println()
 	fmt.Println("=== Claude Code Gateway ===")
 	fmt.Printf("Version: %s\n", gatewayVersion)
-	fmt.Printf("Bind Address: %s\n", cfg.BindAddr())
+	fmt.Printf("HTTP Server: http://%s\n", cfg.BindAddr())
 	fmt.Println()
 	fmt.Println("Configuration:")
 	fmt.Printf("  Max Sessions: %d\n", cfg.Process.MaxSessions)
