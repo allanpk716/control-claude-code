@@ -1,0 +1,190 @@
+// Package ws provides WebSocket communication functionality for the gateway.
+// This file defines the WebSocket message protocol used for bidirectional
+// communication between clients and the gateway.
+package ws
+
+import (
+	"encoding/json"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+// WSMessageType defines the type of WebSocket message.
+type WSMessageType string
+
+const (
+	// Client -> Server message types
+
+	// WSMsgUserMessage is sent when user sends a message to Claude
+	WSMsgUserMessage WSMessageType = "user_message"
+	// WSMsgSlashCommand is sent when user executes a slash command
+	WSMsgSlashCommand WSMessageType = "slash_command"
+	// WSMsgApproveRequest is sent when user approves/denies a permission request
+	WSMsgApproveRequest WSMessageType = "approve_request"
+	// WSMsgPong is the response to server's ping message
+	WSMsgPong WSMessageType = "pong"
+	// WSMsgSyncRequest is sent by client to request message sync after reconnection
+	WSMsgSyncRequest WSMessageType = "sync_request"
+
+	// Server -> Client message types
+
+	// WSMsgAIResponse is sent when Claude generates a response (streaming)
+	WSMsgAIResponse WSMessageType = "ai_response"
+	// WSMsgPermissionRequest is sent when Claude requests permission
+	WSMsgPermissionRequest WSMessageType = "permission_request"
+	// WSMsgStateChange is sent when session state changes
+	WSMsgStateChange WSMessageType = "state_change"
+	// WSMsgCommandOutput is sent for command execution output
+	WSMsgCommandOutput WSMessageType = "command_output"
+	// WSMsgPing is a server-initiated ping for connection health check
+	WSMsgPing WSMessageType = "ping"
+	// WSMsgSyncMessages is sent in response to sync_request
+	WSMsgSyncMessages WSMessageType = "sync_messages"
+	// WSMsgError is sent when an error occurs
+	WSMsgError WSMessageType = "error"
+	// WSMsgUserMessageBroadcast is broadcast to all clients when a user sends a message
+	WSMsgUserMessageBroadcast WSMessageType = "user_message_broadcast"
+)
+
+// WebSocket connection constants as defined in CONTEXT.md
+const (
+	// PingInterval is the interval between ping messages (30 seconds per CONTEXT.md)
+	PingInterval = 30 * time.Second
+	// PongTimeout is the timeout waiting for pong response (10 seconds per CONTEXT.md)
+	PongTimeout = 10 * time.Second
+	// MaxConsecutivePongFailures is the number of missed pongs before disconnect
+	MaxConsecutivePongFailures = 3
+	// WriteTimeout is the timeout for write operations
+	WriteTimeout = 10 * time.Second
+	// MaxMessageSize is the maximum message size in bytes (512KB)
+	MaxMessageSize = 512 * 1024
+	// SendChannelSize is the buffer size for the send channel
+	SendChannelSize = 256
+)
+
+// WSMessage is the standard WebSocket message envelope.
+// All messages between client and server follow this structure.
+type WSMessage struct {
+	// ID is the unique message identifier (UUID v4 format)
+	ID string `json:"id"`
+	// Type indicates the message type
+	Type WSMessageType `json:"type"`
+	// Timestamp is the Unix timestamp in milliseconds
+	Timestamp int64 `json:"timestamp"`
+	// Payload contains the message-specific data as raw JSON
+	Payload json.RawMessage `json:"payload"`
+}
+
+// UserMessagePayload is sent when user sends a message to Claude.
+type UserMessagePayload struct {
+	// Message is the user's text message
+	Message string `json:"message"`
+	// Images is an optional array of image data (base64 encoded)
+	Images []string `json:"images,omitempty"`
+}
+
+// SlashCommandPayload is sent when user executes a slash command.
+type SlashCommandPayload struct {
+	// Command is the slash command (e.g., "/clear", "/help")
+	Command string `json:"command"`
+}
+
+// ApproveRequestPayload is sent when user responds to a permission request.
+type ApproveRequestPayload struct {
+	// ToolUseID is the ID of the tool use request being responded to
+	ToolUseID string `json:"toolUseId"`
+	// Approved indicates whether the request was approved
+	Approved bool `json:"approved"`
+}
+
+// SyncRequestPayload is sent by client to request message sync after reconnection.
+type SyncRequestPayload struct {
+	// LastMessageID is the ID of the last message received by client
+	LastMessageID string `json:"lastMessageId"`
+}
+
+// AIResponsePayload is sent when Claude generates a response.
+type AIResponsePayload struct {
+	// Content is the text content of the response
+	Content string `json:"content"`
+	// IsStreaming indicates if more content will follow
+	IsStreaming bool `json:"isStreaming"`
+	// MessageID is the unique identifier for this AI response
+	MessageID string `json:"messageId"`
+}
+
+// PermissionRequestPayload is sent when Claude requests permission.
+type PermissionRequestPayload struct {
+	// ToolUseID is the unique identifier for this permission request
+	ToolUseID string `json:"toolUseId"`
+	// Tool is the name of the tool requesting permission
+	Tool string `json:"tool"`
+	// Input contains the tool input parameters
+	Input json.RawMessage `json:"input"`
+}
+
+// StateChangePayload is sent when session state changes.
+type StateChangePayload struct {
+	// State is the new session state
+	State string `json:"state"`
+	// Error contains error message if state is "error"
+	Error string `json:"error,omitempty"`
+}
+
+// CommandOutputPayload is sent for command execution output.
+type CommandOutputPayload struct {
+	// Output is the command output text
+	Output string `json:"output"`
+	// IsComplete indicates if the command has finished
+	IsComplete bool `json:"isComplete"`
+}
+
+// SyncMessagesPayload is sent in response to sync_request.
+type SyncMessagesPayload struct {
+	// Messages contains the messages to sync
+	Messages []WSMessage `json:"messages"`
+}
+
+// ErrorPayload is sent when an error occurs.
+type ErrorPayload struct {
+	// Code is the error code
+	Code string `json:"code"`
+	// Message is the human-readable error message
+	Message string `json:"message"`
+}
+
+// UserMessageBroadcastPayload is broadcast to all clients when a user sends a message.
+type UserMessageBroadcastPayload struct {
+	// ClientID is the ID of the client that sent the message
+	ClientID string `json:"clientId"`
+	// Message is the user's message content
+	Message string `json:"message"`
+	// Timestamp is when the message was sent
+	Timestamp int64 `json:"timestamp"`
+}
+
+// NewWSMessage creates a new WSMessage with generated ID and current timestamp.
+func NewWSMessage(msgType WSMessageType, payload interface{}) (*WSMessage, error) {
+	payloadBytes, err := json.Marshal(payload)
+	if err != nil {
+		return nil, err
+	}
+
+	return &WSMessage{
+		ID:        GenerateMessageID(),
+		Type:      msgType,
+		Timestamp: CurrentTimestamp(),
+		Payload:   payloadBytes,
+	}, nil
+}
+
+// GenerateMessageID generates a new UUID v4 message ID.
+func GenerateMessageID() string {
+	return uuid.New().String()
+}
+
+// CurrentTimestamp returns the current Unix timestamp in milliseconds.
+func CurrentTimestamp() int64 {
+	return time.Now().UnixMilli()
+}
