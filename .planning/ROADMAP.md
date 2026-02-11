@@ -54,12 +54,12 @@ Plans:
   3. Client can terminate a session via DELETE request and the underlying process is cleaned up
   4. Session configuration and user preferences survive gateway restart (persisted in SQLite)
   5. Client can query basic file system information for a session's working directory
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 02-01: Gin router setup, session CRUD endpoints (create, list, terminate)
-- [ ] 02-02: SQLite schema and data layer (session config, user preferences)
-- [ ] 02-03: Permission decision endpoint and file system query endpoint
+- [ ] 02-01-PLAN.md — HTTP API foundation with chi router, response helpers, and route registration
+- [ ] 02-02-PLAN.md — Session CRUD handlers (create, list, get, delete) with table-driven tests
+- [ ] 02-03-PLAN.md — Permission/FS handlers + HTTP server integration with graceful shutdown
 
 ### Phase 3: WebSocket Communication
 **Goal**: Clients have a reliable, real-time bidirectional channel to each session with automatic reconnection and no silent failures
@@ -214,4 +214,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-11 (Phase 1 completed)*
+*Last updated: 2026-02-11 (Phase 2 planned)*
