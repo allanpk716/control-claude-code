@@ -11,6 +11,7 @@ import (
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/store"
 	"github.com/google/uuid"
+	"github.com/go-chi/chi/v5"
 )
 
 // Handler handles HTTP requests for session management.
@@ -202,3 +203,84 @@ func (h *Handler) ListSessions(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, response)
 }
 
+// GetSession handles GET /api/v1/sessions/{id} requests.
+func (h *Handler) GetSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract session ID from URL
+	id := chi.URLParam(r, "id")
+	if id == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	// Get session from manager
+	info, err := h.manager.GetSession(id)
+	if err != nil {
+		errMsg := err.Error()
+
+		// Check for not found error
+		if strings.Contains(errMsg, "not found") {
+			h.logger.DebugContext(ctx, "session not found", "id", id)
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+
+		// Generic error
+		h.logger.ErrorContext(ctx, "failed to get session", "id", id, "error", err)
+		respondError(w, http.StatusInternalServerError, "SESSION_GET_FAILED", errMsg)
+		return
+	}
+
+	respondJSON(w, http.StatusOK, toSessionResponse(*info))
+}
+
+// DeleteSession handles DELETE /api/v1/sessions/{id} requests.
+func (h *Handler) DeleteSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract session ID from URL
+	id := chi.URLParam(r, "id")
+	if id == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	// Stop session via manager
+	err := h.manager.StopSession(id)
+	if err != nil {
+		errMsg := err.Error()
+
+		// Check for not found error
+		if strings.Contains(errMsg, "not found") {
+			h.logger.DebugContext(ctx, "session not found", "id", id)
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+
+		// Generic error
+		h.logger.ErrorContext(ctx, "failed to stop session", "id", id, "error", err)
+		respondError(w, http.StatusInternalServerError, "SESSION_STOP_FAILED", errMsg)
+		return
+	}
+
+	// Return 204 No Content on success
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// RegisterRoutes registers all session management routes on the given router.
+func (h *Handler) RegisterRoutes(r chi.Router) {
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Route("/sessions", func(r chi.Router) {
+			r.Get("/", h.ListSessions)
+			r.Post("/", h.CreateSession)
+
+			r.Route("/{id}", func(r chi.Router) {
+				r.Get("/", h.GetSession)
+				r.Delete("/", h.DeleteSession)
+			})
+		})
+	})
+}

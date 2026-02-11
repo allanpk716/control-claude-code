@@ -22,22 +22,7 @@ func NewRouter() *chi.Mux {
 	return r
 }
 
-// RegisterRoutes registers all API routes on the given router
-// This function will be expanded in plan 02-02 with session routes
-func RegisterRoutes(r chi.Router) {
-	// API v1 route group
-	r.Route("/api/v1", func(r chi.Router) {
-		// Session routes will be registered in 02-02
-		// r.Route("/sessions", func(r chi.Router) {
-		//     r.Get("/", listSessions)
-		//     r.Post("/", createSession)
-		//
-		//     r.Route("/{id}", func(r chi.Router) {
-		//         r.Get("/", getSession)
-		//         r.Delete("/", deleteSession)
-		//         r.Post("/approve", approvePermission)
-		//         r.Post("/abort", abortSession)
-		//     })
-		// })
-	})
+// RegisterRoutes registers all API routes on the given router using the provided handler.
+func RegisterRoutes(r chi.Router, handler *Handler) {
+	handler.RegisterRoutes(r)
 }
