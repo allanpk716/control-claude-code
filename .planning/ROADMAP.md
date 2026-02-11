@@ -72,13 +72,13 @@ Plans:
   3. Process state changes, permission requests, and command output push to the client without polling
   4. If the network silently drops, both sides detect it within the heartbeat interval
   5. Client that disconnects and reconnects picks up the session without losing context
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 03-01: WebSocket upgrade handler, per-session connection registry, message protocol
-- [ ] 03-02: Upstream bridge — Claude Code stdout stream to WebSocket event dispatch
-- [ ] 03-03: Downstream bridge — client messages/commands to Claude Code stdin
-- [ ] 03-04: Heartbeat mechanism, connection state machine, reconnection with context recovery
+- [ ] 03-01-PLAN.md — WebSocket message protocol and client readPump/writePump pattern
+- [ ] 03-02-PLAN.md — Per-Session Hub and WebSocket HTTP upgrade handler
+- [ ] 03-03-PLAN.md — Upstream bridge (bridge events to WebSocket broadcast)
+- [ ] 03-04-PLAN.md — Downstream bridge, heartbeat mechanism, message queue for reconnection
 
 ### Phase 4: Authentication & Security
 **Goal**: All gateway endpoints are protected by token authentication, with configurable network binding for LAN access
