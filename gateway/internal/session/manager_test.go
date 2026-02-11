@@ -270,7 +270,7 @@ func TestStopSession_Success(t *testing.T) {
 	manager, _, tmpDir := setupTestManager(t)
 
 	// Create session
-	_, err := manager.CreateSession("test-1", protocol.SessionConfig{
+	info, err := manager.CreateSession("test-1", protocol.SessionConfig{
 		WorkingDirectory: tmpDir,
 		PermissionMode:   protocol.PermissionDefault,
 	})
@@ -278,8 +278,15 @@ func TestStopSession_Success(t *testing.T) {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
 
-	// Give it a moment to start
-	time.Sleep(100 * time.Millisecond)
+	// Verify session is running
+	if info.State != "running" {
+		t.Logf("Session state before stop: %s (waiting for running)", info.State)
+		time.Sleep(200 * time.Millisecond)
+		info, err = manager.GetSession("test-1")
+		if err != nil {
+			t.Fatalf("GetSession failed: %v", err)
+		}
+	}
 
 	// Stop session
 	err = manager.StopSession("test-1")
@@ -287,10 +294,13 @@ func TestStopSession_Success(t *testing.T) {
 		t.Fatalf("StopSession failed: %v", err)
 	}
 
-	// Verify session is removed
-	_, err = manager.GetSession("test-1")
-	if err == nil {
-		t.Error("expected error when getting stopped session, got nil")
+	// Verify session still exists but in stopped state
+	stoppedInfo, err := manager.GetSession("test-1")
+	if err != nil {
+		t.Fatalf("GetSession failed after stop (session should still exist): %v", err)
+	}
+	if stoppedInfo.State != "stopped" {
+		t.Errorf("expected session state 'stopped', got '%s'", stoppedInfo.State)
 	}
 
 	// Cleanup
