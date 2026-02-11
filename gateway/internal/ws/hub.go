@@ -1,0 +1,177 @@
+package ws
+
+import (
+	"log/slog"
+	"sync"
+)
+
+// Hub manages WebSocket connections within a single session.
+// It provides per-session connection registry and broadcast capabilities.
+type Hub struct {
+	// sessionID is the ID of the session this hub belongs to
+	sessionID string
+	// clients maps client IDs to their connections
+	clients map[string]*Client
+	// mu protects the clients map
+	mu sync.RWMutex
+	// logger for hub operations
+	logger *slog.Logger
+	// onMessage is the callback for incoming client messages
+	onMessage OnMessageFunc
+	// onClientDisconnect is called when a client disconnects
+	onClientDisconnect func(clientID string)
+}
+
+// NewHub creates a new Hub for managing connections within a session.
+func NewHub(sessionID string, logger *slog.Logger) *Hub {
+	if logger == nil {
+		logger = slog.Default()
+	}
+
+	return &Hub{
+		sessionID: sessionID,
+		clients:   make(map[string]*Client),
+		logger:    logger.With("sessionId", sessionID, "component", "ws_hub"),
+	}
+}
+
+// SetOnMessage sets the callback for handling incoming messages from clients.
+// This should be called before any clients are registered.
+func (h *Hub) SetOnMessage(handler OnMessageFunc) {
+	h.onMessage = handler
+}
+
+// SetOnClientDisconnect sets the callback for when a client disconnects.
+func (h *Hub) SetOnClientDisconnect(handler func(clientID string)) {
+	h.onClientDisconnect = handler
+}
+
+// Register adds a client to the hub and starts its pumps.
+// The client will receive messages broadcast to the hub.
+func (h *Hub) Register(client *Client) {
+	h.mu.Lock()
+	h.clients[client.ID()] = client
+	h.mu.Unlock()
+
+	// Set up message handler for the client
+	if h.onMessage != nil {
+		client.SetOnMessage(h.onMessage)
+	}
+
+	// Start the client's read and write pumps
+	client.Run()
+
+	h.logger.Info("client connected",
+		"clientId", client.ID(),
+		"clientCount", h.ClientCount())
+}
+
+// Unregister removes a client from the hub.
+// It closes the client's send channel and calls the disconnect callback if set.
+func (h *Hub) Unregister(clientID string) {
+	h.mu.Lock()
+	client, exists := h.clients[clientID]
+	if exists {
+		delete(h.clients, clientID)
+	}
+	h.mu.Unlock()
+
+	if !exists {
+		return
+	}
+
+	// Close the client
+	client.Close()
+
+	h.logger.Info("client disconnected",
+		"clientId", clientID,
+		"clientCount", h.ClientCount())
+
+	// Call disconnect callback if set
+	if h.onClientDisconnect != nil {
+		h.onClientDisconnect(clientID)
+	}
+}
+
+// Broadcast sends a message to all connected clients except the excluded one.
+// Uses non-blocking send to prevent slow clients from blocking the hub.
+// If a client's send channel is full, the message is dropped for that client.
+func (h *Hub) Broadcast(message []byte, excludeClientID string) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
+	for clientID, client := range h.clients {
+		// Skip excluded client
+		if clientID == excludeClientID {
+			continue
+		}
+
+		// Non-blocking send - if channel is full, message is dropped
+		if !client.Send(message) {
+			h.logger.Warn("broadcast message dropped for slow client",
+				"clientId", clientID)
+		}
+	}
+}
+
+// BroadcastAll sends a message to all connected clients.
+func (h *Hub) BroadcastAll(message []byte) {
+	h.Broadcast(message, "")
+}
+
+// SendTo sends a message to a specific client.
+// Returns true if the message was queued, false if the client doesn't exist
+// or the channel was full.
+func (h *Hub) SendTo(clientID string, message []byte) bool {
+	h.mu.RLock()
+	client, exists := h.clients[clientID]
+	h.mu.RUnlock()
+
+	if !exists {
+		return false
+	}
+
+	return client.Send(message)
+}
+
+// ClientCount returns the number of connected clients.
+func (h *Hub) ClientCount() int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return len(h.clients)
+}
+
+// HasClients returns true if there are any connected clients.
+func (h *Hub) HasClients() bool {
+	return h.ClientCount() > 0
+}
+
+// ClientIDs returns a list of all connected client IDs.
+func (h *Hub) ClientIDs() []string {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
+	ids := make([]string, 0, len(h.clients))
+	for id := range h.clients {
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+// Close closes all client connections and clears the hub.
+// This should be called when the session is stopping.
+func (h *Hub) Close() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	// Close all clients
+	for clientID, client := range h.clients {
+		client.Close()
+		h.logger.Debug("closed client connection", "clientId", clientID)
+	}
+
+	// Clear the map
+	h.clients = make(map[string]*Client)
+
+	h.logger.Info("hub closed")
+}
