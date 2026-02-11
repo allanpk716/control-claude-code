@@ -13,6 +13,9 @@ import (
 // OnMessageFunc is the callback type for handling received messages.
 type OnMessageFunc func(message []byte)
 
+// OnDisconnectFunc is the callback type for handling client disconnection.
+type OnDisconnectFunc func()
+
 // Client represents a WebSocket client connection.
 // Each client manages its own read and write pumps as separate goroutines
 // to satisfy the Gorilla WebSocket constraint of single concurrent reader/writer.
@@ -35,8 +38,14 @@ type Client struct {
 	connectedAt time.Time
 	// onMessage is the callback for received messages
 	onMessage OnMessageFunc
-	// pongMisses counts consecutive missed pong responses
+	// pongMisses counts consecutive missed pong responses (WebSocket-level)
 	pongMisses int
+	// pongReceived is signaled when an application-level pong is received
+	pongReceived chan struct{}
+	// consecutivePongFailures counts consecutive missed application-level pongs
+	consecutivePongFailures int
+	// onDisconnect is called when the client should disconnect due to heartbeat failure
+	onDisconnect OnDisconnectFunc
 }
 
 // NewClient creates a new WebSocket client.
@@ -45,14 +54,16 @@ type Client struct {
 func NewClient(conn *websocket.Conn, sessionID string, logger *slog.Logger) *Client {
 	clientID := uuid.New().String()
 	return &Client{
-		id:          clientID,
-		conn:        conn,
-		sessionID:   sessionID,
-		send:        make(chan []byte, SendChannelSize),
-		done:        make(chan struct{}),
-		logger:      logger.With("clientId", clientID).With("sessionId", sessionID),
-		connectedAt: time.Now(),
-		pongMisses:  0,
+		id:                    clientID,
+		conn:                  conn,
+		sessionID:             sessionID,
+		send:                  make(chan []byte, SendChannelSize),
+		done:                  make(chan struct{}),
+		logger:                logger.With("clientId", clientID).With("sessionId", sessionID),
+		connectedAt:           time.Now(),
+		pongMisses:            0,
+		pongReceived:          make(chan struct{}, 1),
+		consecutivePongFailures: 0,
 	}
 }
 
@@ -60,6 +71,12 @@ func NewClient(conn *websocket.Conn, sessionID string, logger *slog.Logger) *Cli
 // This should be called before starting the read pump.
 func (c *Client) SetOnMessage(handler OnMessageFunc) {
 	c.onMessage = handler
+}
+
+// SetOnDisconnect sets the callback for client disconnection.
+// This is called when the client should disconnect due to heartbeat failure.
+func (c *Client) SetOnDisconnect(handler OnDisconnectFunc) {
+	c.onDisconnect = handler
 }
 
 // ID returns the client's unique identifier.
@@ -98,6 +115,92 @@ func (c *Client) Close() {
 		// Already closed
 	default:
 		close(c.done)
+	}
+}
+
+// SignalPongReceived signals that an application-level pong was received.
+// This is called by the Hub when a pong message is received from this client.
+// It resets the consecutive pong failure counter.
+func (c *Client) SignalPongReceived() {
+	select {
+	case c.pongReceived <- struct{}{}:
+		// Signal sent successfully
+	default:
+		// Channel already has a signal, no need to send another
+	}
+	c.consecutivePongFailures = 0
+}
+
+// ConsecutivePongFailures returns the number of consecutive missed pongs.
+func (c *Client) ConsecutivePongFailures() int {
+	return c.consecutivePongFailures
+}
+
+// checkHeartbeat is the heartbeat checker goroutine.
+// It runs as a separate goroutine and:
+// - Periodically checks for application-level pong responses
+// - Tracks consecutive pong failures
+// - Triggers disconnect when max failures reached
+//
+// Per CONTEXT.md:
+// - Heartbeat initiator: client sends Ping, server responds with Pong
+// - Interval: 30 seconds
+// - Timeout: 10 seconds (wait for Pong response)
+// - Failure: 3 consecutive misses triggers disconnect
+func (c *Client) checkHeartbeat() {
+	ticker := time.NewTicker(PingInterval)
+	defer func() {
+		ticker.Stop()
+		c.logger.Debug("heartbeat checker stopped")
+	}()
+
+	for {
+		select {
+		case <-c.done:
+			// Client shutting down
+			return
+
+		case <-ticker.C:
+			// Time to check for pong response
+			// Wait for pong with timeout
+			if !c.waitForPong(PongTimeout) {
+				// Pong not received within timeout
+				c.consecutivePongFailures++
+				c.logger.Warn("pong timeout",
+					"consecutiveFailures", c.consecutivePongFailures,
+					"maxFailures", MaxConsecutivePongFailures)
+
+				// Check if max failures reached
+				if c.consecutivePongFailures >= MaxConsecutivePongFailures {
+					c.logger.Error("max consecutive pong failures reached, disconnecting",
+						"failures", c.consecutivePongFailures)
+					// Call disconnect callback if set
+					if c.onDisconnect != nil {
+						c.onDisconnect()
+					}
+					// Close the client
+					c.Close()
+					return
+				}
+			}
+		}
+	}
+}
+
+// waitForPong waits for a pong signal with the given timeout.
+// Returns true if pong was received, false if timeout.
+func (c *Client) waitForPong(timeout time.Duration) bool {
+	select {
+	case <-c.pongReceived:
+		// Pong received
+		c.consecutivePongFailures = 0
+		return true
+	case <-time.After(timeout):
+		// Timeout waiting for pong
+		return false
+	case <-c.done:
+		// Client shutting down
+		return false
 	}
 }
 
@@ -213,6 +316,7 @@ func (c *Client) readPump() {
 func (c *Client) Run() {
 	go c.writePump()
 	go c.readPump()
+	go c.checkHeartbeat()
 }
 
 // RunWithContext starts both pumps with context cancellation support.
