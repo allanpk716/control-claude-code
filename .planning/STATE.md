@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 1 — Gateway Foundation (COMPLETE)
+**Current focus:** Phase 2 — REST API & Persistence
 
 ## Current Position
 
-Phase: 1 of 10 (Gateway Foundation)
-Plan: 5 of 5 (COMPLETE)
-Status: Phase 1 完成 - 所有 5 个计划已完成
-Last activity: Phase 1 完成 - 会话管理器、SQLite 存储、网关集成已实现
+Phase: 2 of 10 (REST API & Persistence)
+Plan: 1 of 3 (COMPLETE)
+Status: In progress - HTTP API foundation complete
+Last activity: 2026-02-11 - Completed 02-01-PLAN.md
 
-Progress: [█████░░░░░] 17%
+Progress: [██████░░░░] 20%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 10.2 min
-- Total execution time: 0.85 hours
+- Total plans completed: 6
+- Average duration: 9.2 min
+- Total execution time: 0.92 hours
 
 **By Phase:**
 
 | Phase | Plans | Complete | Total | Avg/Plan |
 |-------|---------|----------|--------|------------|
 | 01    | 5       | 5        | 10.2 min   |
+| 02    | 1       | 3        | 2 min       |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (8 min), 01-02 (12 min), 01-03 (8 min), 01-04 (11 min), 01-05 (14 min)
-- Trend: Steady progress, Phase 1 complete
+- Last 6 plans: 01-01 (8 min), 01-02 (12 min), 01-03 (8 min), 01-04 (11 min), 01-05 (14 min), 02-01 (2 min)
+- Trend: Steady progress
 
 *Updated after each plan completion*
 
@@ -61,40 +62,19 @@ Recent decisions affecting current work:
 - [01-05]: Store interface defined in session package to break circular dependency
 - [01-05]: StoredSession type alias for cross-package interface compatibility
 - [01-05]: Session.Info() returns value not pointer to avoid race conditions
+- [02-01]: Using chi v5 for HTTP routing - lightweight, idiomatic Go, excellent middleware support
+- [02-01]: RFC 7807 style error responses with application/problem+json content type
 
 ### Pending Todos
 
-None - Phase 1 完成，准备进入 Phase 2: REST API
+None - Phase 2 in progress，准备执行 02-02: Session CRUD handlers
 
 ### Blockers/Concerns
 
-None - Phase 1 完成，无阻塞问题
+None - Phase 2 progressing normally，无阻塞问题
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Completed 01-05-PLAN.md (会话管理器、SQLite 存储、网关集成)
+Stopped at: Completed 02-01-PLAN.md (HTTP API foundation)
 Resume file: None
-
-## Phase 1 Summary
-
-Phase 1 (Gateway Foundation) is complete. All 5 plans successfully executed:
-
-1. **01-01**: Monorepo scaffold & Go project foundation (8 min)
-2. **01-02**: Node.js SDK Bridge (12 min)
-3. **01-03**: Session state machine (8 min, verified)
-4. **01-04**: Cross-platform process management (11 min)
-5. **01-05**: Session manager + SQLite store + gateway integration (14 min)
-
-**Delivered:**
-- Go gateway with standard project layout
-- JSON Lines protocol for Go <-> Bridge communication
-- YAML configuration with defaults
-- Node.js SDK Bridge with Claude Agent SDK
-- 6-state session FSM with table-driven transitions
-- Cross-platform process management (Job Objects on Windows, process groups on Unix)
-- Session manager with multi-session coordination
-- SQLite persistence for session configs and preferences
-- Graceful shutdown with SIGINT/SIGTERM handling
-
-**Next Phase:** Phase 2 - REST API with Gin framework, authentication middleware, and WebSocket integration
