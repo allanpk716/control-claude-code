@@ -125,6 +125,8 @@ func (m *SessionManager) CreateSession(id string, sessionCfg protocol.SessionCon
 }
 
 // StopSession stops a running session.
+// The session remains in the sessions map in Stopped state.
+// To fully remove a session, use DeleteSession instead.
 func (m *SessionManager) StopSession(id string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -142,7 +144,37 @@ func (m *SessionManager) StopSession(id string) error {
 		m.logger.Warn("session stop returned error", "id", id, "error", err)
 	}
 
-	// Update store (mark stopped)
+	// Note: Session remains in map in Stopped state
+	// Store entry is preserved for session restoration
+
+	m.logger.Info("session stopped", "id", id, "state", sess.stateMachine.Current())
+
+	return nil
+}
+
+// DeleteSession fully removes a session from the manager and store.
+// This is different from StopSession which leaves the session in Stopped state.
+func (m *SessionManager) DeleteSession(id string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	sess, exists := m.sessions[id]
+	if !exists {
+		return fmt.Errorf("session %s not found", id)
+	}
+
+	m.logger.Info("deleting session", "id", id)
+
+	// Stop the session first if running
+	currentState := sess.stateMachine.Current()
+	if currentState != StateStopped && currentState != StateError {
+		stopTimeout := time.Duration(m.config.StopTimeout) * time.Second
+		if err := sess.Stop(stopTimeout); err != nil {
+			m.logger.Warn("session stop returned error", "id", id, "error", err)
+		}
+	}
+
+	// Remove from store
 	if m.store != nil {
 		if err := m.store.DeleteSession(id); err != nil {
 			m.logger.Warn("failed to delete session from store", "error", err)
@@ -152,7 +184,7 @@ func (m *SessionManager) StopSession(id string) error {
 	// Remove from sessions map
 	delete(m.sessions, id)
 
-	m.logger.Info("session stopped", "id", id, "remaining_sessions", len(m.sessions))
+	m.logger.Info("session deleted", "id", id, "remaining_sessions", len(m.sessions))
 
 	return nil
 }
@@ -340,6 +372,89 @@ func (m *SessionManager) Shutdown() error {
 	m.logger.Info("session manager shutdown complete")
 
 	return nil
+}
+
+// restoredSession wraps a restored session with its stored creation time.
+type restoredSession struct {
+	session   *Session
+	createdAt time.Time
+}
+
+// RestoreSessions restores sessions from the store.
+// Returns the count of restored sessions and any error.
+// Restored sessions are in Stopped state (not running).
+func (m *SessionManager) RestoreSessions() (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if m.store == nil {
+		return 0, fmt.Errorf("store not initialized")
+	}
+
+	// Get all stored sessions
+	stored, err := m.store.ListSessions()
+	if err != nil {
+		return 0, fmt.Errorf("failed to list sessions from store: %w", err)
+	}
+
+	count := 0
+	for _, ss := range stored {
+		// Create a session in stopped state
+		sess := m.createStoppedSession(ss.ID, ss.Config, ss.SDKSessionID, ss.CreatedAt)
+		if sess != nil {
+			m.sessions[ss.ID] = sess
+			count++
+		}
+	}
+
+	if count > 0 {
+		m.logger.Info("restored sessions from store", "count", count)
+	}
+
+	return count, nil
+}
+
+// createStoppedSession creates a session in Stopped state from stored config.
+// This is used by RestoreSessions to recreate sessions without starting the bridge process.
+func (m *SessionManager) createStoppedSession(id string, cfg protocol.SessionConfig, sdkSessionID string, createdAt time.Time) *Session {
+	// Create bridge config (not started)
+	bridgeCfg := process.BridgeProcessConfig{
+		BridgePath: m.bridgeBasePath,
+		WorkDir:    cfg.WorkingDirectory,
+		NodePath:   "",
+		Logger:     m.logger,
+	}
+
+	startupTimeout := time.Duration(m.config.StartupTimeout) * time.Second
+	sess := NewSession(id, cfg, bridgeCfg, startupTimeout, m.logger)
+
+	// Set the session directly to stopped state
+	sess.stateMachine.forceSetState(StateStopped)
+
+	// Set stored SDK session ID if present
+	if sdkSessionID != "" {
+		sess.sdkSessionID = sdkSessionID
+	}
+
+	// Override created at time with stored time
+	sess.createdAt = createdAt
+
+	return sess
+}
+
+// RestoredCount returns the number of restored sessions.
+// This is a convenience method to query after RestoreSessions.
+func (m *SessionManager) RestoredCount() int {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	count := 0
+	for _, sess := range m.sessions {
+		if sess.stateMachine.Current() == StateStopped {
+			count++
+		}
+	}
+	return count
 }
 
 // SessionCount returns the current number of active sessions.

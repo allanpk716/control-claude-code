@@ -268,8 +268,8 @@ func (h *Handler) DeleteSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Stop session via manager
-	err := h.manager.StopSession(id)
+	// Delete session via manager (stops and removes from store)
+	err := h.manager.DeleteSession(id)
 	if err != nil {
 		errMsg := err.Error()
 
@@ -281,8 +281,8 @@ func (h *Handler) DeleteSession(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// Generic error
-		h.logger.ErrorContext(ctx, "failed to stop session", "id", id, "error", err)
-		respondError(w, http.StatusInternalServerError, "SESSION_STOP_FAILED", errMsg)
+		h.logger.ErrorContext(ctx, "failed to delete session", "id", id, "error", err)
+		respondError(w, http.StatusInternalServerError, "SESSION_DELETE_FAILED", errMsg)
 		return
 	}
 
