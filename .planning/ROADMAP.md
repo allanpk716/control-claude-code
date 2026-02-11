@@ -1,0 +1,215 @@
+# Roadmap: Claude Code Web Controller
+
+## Overview
+
+This roadmap delivers a Go gateway + React component library that brings Claude Code from the terminal to the web. The journey starts with cross-platform process management and CLI interaction, builds up real-time WebSocket communication, then layers a high-performance frontend with virtual scrolling and incremental streaming — the architecture choices that prevent the long-conversation lag that plagued HAPI. Ten phases, each delivering a coherent, verifiable capability.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Gateway Foundation** - Go project scaffold, cross-platform process manager, Claude Code CLI interaction
+- [ ] **Phase 2: REST API & Persistence** - Session lifecycle endpoints and SQLite storage
+- [ ] **Phase 3: WebSocket Communication** - Bidirectional real-time channel with heartbeat, state machine, backpressure
+- [ ] **Phase 4: Authentication & Security** - Token auth spanning REST and WebSocket, network binding config
+- [ ] **Phase 5: Frontend Scaffold & Connection Layer** - Vite library mode, Zustand stores, WebSocket connection manager
+- [ ] **Phase 6: Streaming Renderer & Virtual Scroll** - Incremental markdown rendering and virtualized message list
+- [ ] **Phase 7: Chat Interface** - Message input, conversation history, code highlighting
+- [ ] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
+- [ ] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
+- [ ] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
+
+## Phase Details
+
+### Phase 1: Gateway Foundation
+**Goal**: A running Go gateway that can start, stop, and monitor Claude Code child processes across Windows and Unix
+**Depends on**: Nothing (first phase)
+**Requirements**: GW-01, GW-02, GW-03, GW-04, GW-05, GW-06
+**Success Criteria** (what must be TRUE):
+  1. User can start the gateway and it launches a Claude Code process in a specified project directory
+  2. User can stop a running Claude Code process through the gateway without leaving zombie/orphan processes
+  3. User can see the current status of each managed process (running, stopped, error)
+  4. Gateway automatically detects a crashed Claude Code process and restarts it
+  5. Multiple Claude Code processes can run simultaneously, each in its own project directory
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: Go project scaffold, build system, cross-platform process abstraction
+- [ ] 01-02: Claude Code CLI interaction protocol (stdin/stdout/stderr parsing)
+- [ ] 01-03: Session manager — multi-process lifecycle, crash detection, auto-restart
+
+### Phase 2: REST API & Persistence
+**Goal**: External clients can manage sessions and query state through HTTP endpoints, with configuration persisted in SQLite
+**Depends on**: Phase 1
+**Requirements**: API-01, API-02, API-03, API-04, API-06, DB-01, DB-02
+**Success Criteria** (what must be TRUE):
+  1. Client can create a new session via POST request and get back a session ID
+  2. Client can list all sessions with their current status via GET request
+  3. Client can terminate a session via DELETE request and the underlying process is cleaned up
+  4. Session configuration and user preferences survive gateway restart (persisted in SQLite)
+  5. Client can query basic file system information for a session's working directory
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: Gin router setup, session CRUD endpoints (create, list, terminate)
+- [ ] 02-02: SQLite schema and data layer (session config, user preferences)
+- [ ] 02-03: Permission decision endpoint and file system query endpoint
+
+### Phase 3: WebSocket Communication
+**Goal**: Clients have a reliable, real-time bidirectional channel to each session with automatic reconnection and no silent failures
+**Depends on**: Phase 2
+**Requirements**: WS-01, WS-02, WS-03, WS-04, WS-05, WS-06, WS-07, WS-08, WS-09
+**Success Criteria** (what must be TRUE):
+  1. Client can open a WebSocket connection to a session and send a message that reaches Claude Code
+  2. AI responses stream back to the client in real-time as they are generated (not buffered)
+  3. Process state changes, permission requests, and command output push to the client without polling
+  4. If the network silently drops, both sides detect it within the heartbeat interval
+  5. Client that disconnects and reconnects picks up the session without losing context
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: WebSocket upgrade handler, per-session connection registry, message protocol
+- [ ] 03-02: Upstream bridge — Claude Code stdout stream to WebSocket event dispatch
+- [ ] 03-03: Downstream bridge — client messages/commands to Claude Code stdin
+- [ ] 03-04: Heartbeat mechanism, connection state machine, reconnection with context recovery
+
+### Phase 4: Authentication & Security
+**Goal**: All gateway endpoints are protected by token authentication, with configurable network binding for LAN access
+**Depends on**: Phase 2, Phase 3
+**Requirements**: SEC-01, SEC-02, SEC-03
+**Success Criteria** (what must be TRUE):
+  1. Requests without a valid token are rejected with 401 on both REST and WebSocket endpoints
+  2. Gateway binds to localhost by default and can be configured to bind to a LAN address
+  3. WebSocket upgrade requests require token validation before the connection is established
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: Token generation, validation middleware for Gin, configuration for bind address
+- [ ] 04-02: WebSocket authentication (token in query param or first message), secure defaults
+
+### Phase 5: Frontend Scaffold & Connection Layer
+**Goal**: A React component library project with working WebSocket connection manager and state stores that can connect to the gateway
+**Depends on**: Phase 3
+**Requirements**: LIB-02, LIB-03, LIB-04
+**Success Criteria** (what must be TRUE):
+  1. Frontend library project builds successfully with Vite in development mode
+  2. Connection manager establishes a WebSocket connection to the gateway and reflects connection state (connecting, connected, disconnected, reconnecting)
+  3. Zustand stores receive and hold gateway messages without requiring a React Provider wrapper
+  4. Core layer (connection manager, stores) is importable independently from UI components
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: Vite + React project scaffold, monorepo structure, dev server with gateway proxy
+- [ ] 05-02: WebSocket connection manager (connect, reconnect, heartbeat client, state machine)
+- [ ] 05-03: Zustand store architecture — session store, message store, permission store, connection store
+
+### Phase 6: Streaming Renderer & Virtual Scroll
+**Goal**: Messages render incrementally during streaming without re-parsing completed content, and hundreds of messages scroll smoothly via virtualization
+**Depends on**: Phase 5
+**Requirements**: CHAT-02, CHAT-06, CHAT-07
+**Success Criteria** (what must be TRUE):
+  1. During AI streaming, only the new content chunk is parsed and appended — previously rendered markdown is untouched
+  2. A conversation with 500+ messages scrolls at 60fps with no visible jank
+  3. Scrolling to the bottom during active streaming keeps up with new content without fighting the user
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: Incremental streaming renderer — append-only markdown parsing, frozen block architecture
+- [ ] 06-02: Virtual scroll container with @tanstack/react-virtual, dynamic row height measurement
+- [ ] 06-03: Auto-scroll behavior — stick-to-bottom during streaming, disengage on user scroll-up
+
+### Phase 7: Chat Interface
+**Goal**: Users can have a full conversation with Claude Code through the web — send messages, see streaming replies with formatted markdown and highlighted code
+**Depends on**: Phase 6
+**Requirements**: CHAT-01, CHAT-03, CHAT-04, CHAT-05
+**Success Criteria** (what must be TRUE):
+  1. User can type a message and send it to Claude Code, seeing it appear in the conversation
+  2. AI replies render with proper markdown formatting (headings, lists, bold, links, tables)
+  3. Code blocks display with syntax highlighting appropriate to the language
+  4. Conversation clearly distinguishes user messages from AI replies with visual differentiation
+  5. Code block syntax highlighting loads lazily — languages not in viewport don't trigger highlight computation
+**Plans**: TBD
+
+Plans:
+- [ ] 07-01: Message input component (text area, send button, keyboard shortcuts)
+- [ ] 07-02: Message bubble components — user message, AI message, system message
+- [ ] 07-03: Markdown rendering with react-markdown, code blocks with Shiki (lazy language loading)
+- [ ] 07-04: Conversation history assembly — message list wired to virtual scroll and stores
+
+### Phase 8: Permission System
+**Goal**: Users see permission requests from Claude Code in real-time and can approve, reject, or switch permission modes — decisions flow back to the gateway
+**Depends on**: Phase 5, Phase 7
+**Requirements**: PERM-01, PERM-02, PERM-03
+**Success Criteria** (what must be TRUE):
+  1. When Claude Code requests permission, a modal appears showing what operation is being requested
+  2. User can approve or reject each permission request and the decision reaches Claude Code within seconds
+  3. User can switch between permission modes (always ask, auto-approve, read-only) and the mode persists across sessions
+**Plans**: TBD
+
+Plans:
+- [ ] 08-01: Permission request modal component — operation details, approve/reject buttons
+- [ ] 08-02: Permission mode switcher UI and persistence (Zustand store + REST API to SQLite)
+- [ ] 08-03: End-to-end permission flow — WebSocket event to modal to REST decision to Claude Code
+
+### Phase 9: Command Execution & Slash Commands
+**Goal**: Users can execute shell commands in the session's working directory with live output, and discover/autocomplete Claude Code slash commands
+**Depends on**: Phase 5, Phase 7
+**Requirements**: CMD-01, CMD-02, CMD-03, CMD-04, CMD-05, API-05
+**Success Criteria** (what must be TRUE):
+  1. User can type a shell command and see its output stream in real-time
+  2. User can see running commands and terminate them mid-execution
+  3. Typing "/" in the input shows a list of available Claude Code slash commands
+  4. Selecting a slash command from the autocomplete list inserts it into the input
+  5. Slash command list is fetched from the gateway and reflects what Claude Code actually supports
+**Plans**: TBD
+
+Plans:
+- [ ] 09-01: Command input component and real-time output renderer
+- [ ] 09-02: Running command list with terminate action
+- [ ] 09-03: Slash command discovery — gateway endpoint + frontend fetch and cache
+- [ ] 09-04: Slash command autocomplete — trigger on "/", fuzzy filter, keyboard navigation
+
+### Phase 10: Session Management & Packaging
+**Goal**: Users can manage multiple sessions through the UI, and the entire component library is packaged as UMD/ESM with isolated styles ready for third-party integration
+**Depends on**: Phase 7, Phase 8, Phase 9
+**Requirements**: SESS-01, SESS-02, SESS-03, SESS-04, LIB-01, LIB-05
+**Success Criteria** (what must be TRUE):
+  1. User can see all sessions in a list with real-time status indicators (running, stopped, error, restarting)
+  2. User can create a new session by specifying a working directory, and start/stop sessions from the UI
+  3. Component library builds as both UMD and ESM bundles with React externalized
+  4. Library CSS is scoped/namespaced and does not leak styles into or absorb styles from the host application
+  5. A third-party React app can import the library, render the chat component, and connect to a running gateway
+**Plans**: TBD
+
+Plans:
+- [ ] 10-01: Session list component — status badges, create/start/stop actions
+- [ ] 10-02: Session creation flow — directory picker or input, validation, wired to REST API
+- [ ] 10-03: Vite library mode build — UMD + ESM output, React externalized, tree-shaking verified
+- [ ] 10-04: CSS isolation — scoped class names or CSS modules, no global style leakage
+- [ ] 10-05: Integration smoke test — third-party app imports library, connects to gateway, sends a message
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Gateway Foundation | 0/3 | Not started | - |
+| 2. REST API & Persistence | 0/3 | Not started | - |
+| 3. WebSocket Communication | 0/4 | Not started | - |
+| 4. Authentication & Security | 0/2 | Not started | - |
+| 5. Frontend Scaffold & Connection Layer | 0/3 | Not started | - |
+| 6. Streaming Renderer & Virtual Scroll | 0/3 | Not started | - |
+| 7. Chat Interface | 0/4 | Not started | - |
+| 8. Permission System | 0/3 | Not started | - |
+| 9. Command Execution & Slash Commands | 0/4 | Not started | - |
+| 10. Session Management & Packaging | 0/5 | Not started | - |
+
+---
+*Roadmap created: 2026-02-11*
+*Last updated: 2026-02-11*
