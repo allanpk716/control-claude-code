@@ -1,8 +1,10 @@
 package ws
 
 import (
+	"encoding/json"
 	"log/slog"
 	"sync"
+	"time"
 )
 
 // Hub manages WebSocket connections within a single session.
@@ -20,6 +22,8 @@ type Hub struct {
 	onMessage OnMessageFunc
 	// onClientDisconnect is called when a client disconnects
 	onClientDisconnect func(clientID string)
+	// messageQueue caches broadcast messages for disconnection recovery
+	messageQueue *MessageQueue
 }
 
 // NewHub creates a new Hub for managing connections within a session.
@@ -29,9 +33,10 @@ func NewHub(sessionID string, logger *slog.Logger) *Hub {
 	}
 
 	return &Hub{
-		sessionID: sessionID,
-		clients:   make(map[string]*Client),
-		logger:    logger.With("sessionId", sessionID, "component", "ws_hub"),
+		sessionID:    sessionID,
+		clients:      make(map[string]*Client),
+		logger:       logger.With("sessionId", sessionID, "component", "ws_hub"),
+		messageQueue: NewMessageQueue(),
 	}
 }
 
@@ -104,7 +109,11 @@ func (h *Hub) Unregister(clientID string) {
 // Broadcast sends a message to all connected clients except the excluded one.
 // Uses non-blocking send to prevent slow clients from blocking the hub.
 // If a client's send channel is full, the message is dropped for that client.
+// Messages are queued for disconnection recovery.
 func (h *Hub) Broadcast(message []byte, excludeClientID string) {
+	// Queue the message for disconnection recovery before broadcasting
+	h.queueMessage(message)
+
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 
@@ -120,6 +129,31 @@ func (h *Hub) Broadcast(message []byte, excludeClientID string) {
 				"clientId", clientID)
 		}
 	}
+}
+
+// queueMessage extracts the message ID and queues the message for disconnection recovery.
+func (h *Hub) queueMessage(message []byte) {
+	// Extract message ID and timestamp from the serialized JSON
+	var msgInfo struct {
+		ID        string `json:"id"`
+		Timestamp int64  `json:"timestamp"`
+	}
+
+	if err := json.Unmarshal(message, &msgInfo); err != nil {
+		h.logger.Warn("failed to extract message info for queuing", "error", err)
+		return
+	}
+
+	queuedMsg := &QueuedMessage{
+		ID:        msgInfo.ID,
+		Data:      message,
+		Timestamp: time.UnixMilli(msgInfo.Timestamp),
+	}
+
+	h.messageQueue.Add(queuedMsg)
+	h.logger.Debug("queued message for disconnection recovery",
+		"messageId", msgInfo.ID,
+		"queueSize", h.messageQueue.Count())
 }
 
 // BroadcastAll sends a message to all connected clients.
@@ -181,5 +215,27 @@ func (h *Hub) Close() {
 	// Clear the map
 	h.clients = make(map[string]*Client)
 
+	// Clear the message queue
+	h.messageQueue.Clear()
+
 	h.logger.Info("hub closed")
+}
+
+// GetQueuedMessagesAfter returns all queued messages after the given message ID.
+// This is used for client reconnection sync.
+// If lastID is empty or not found, returns all messages.
+func (h *Hub) GetQueuedMessagesAfter(lastID string) []*QueuedMessage {
+	return h.messageQueue.GetAfter(lastID)
+}
+
+// ClearMessageQueue clears all queued messages.
+// This should be called when the session ends.
+func (h *Hub) ClearMessageQueue() {
+	h.messageQueue.Clear()
+	h.logger.Debug("message queue cleared")
+}
+
+// QueuedMessageCount returns the number of queued messages.
+func (h *Hub) QueuedMessageCount() int {
+	return h.messageQueue.Count()
 }
