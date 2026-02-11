@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 1 of 10 (Gateway Foundation)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-02-11 — Completed 01-02 (Node.js SDK Bridge)
+Plan: Wave 2/3 — 正在执行 01-05
+Status: Wave 1 完成 (01-01, 01-02, 01-03, 01-04)
+Last activity: Wave 1 完成 - Go 基础、SDK Bridge、状态机、进程管理已实现
 
-Progress: [███░░░░░░░] 7%
+Progress: [████░░░░░░] 13%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 10 min
-- Total execution time: 0.3 hours
+- Total plans completed: 4
+- Average duration: 9.75 min
+- Total execution time: 0.65 hours
 
 **By Phase:**
 
 | Phase | Plans | Complete | Total | Avg/Plan |
 |-------|---------|----------|--------|------------|
-| 01    | 2       | 3        | 10 min     |
+| 01    | 4       | 10       | 9.75 min    |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (8 min), 01-02 (12 min)
-- Trend: On track for Phase 1 completion
+- Last 4 plans: 01-01 (8 min), 01-02 (12 min), 01-03 (8 min), 01-04 (11 min)
+- Trend: Steady progress, on track for Phase 1 completion
 
 *Updated after each plan completion*
 
@@ -53,6 +53,10 @@ Recent decisions affecting current work:
 - [01-02]: ES Module configuration ("type": "module") for SDK compatibility
 - [01-02]: Permission timeout: 5 minutes (300000ms) for user response
 - [01-02]: SDK's SDKUserMessage type used directly for correct message structure
+- [01-04]: CREATE_BREAKAWAY_FROM_JOB on Windows to allow Job Object assignment
+- [01-04]: Job Object ERROR_ACCESS_DENIED handled gracefully - process managed by manual termination
+- [01-04]: Unique temp directory per extraction using os.MkdirTemp with cc-bridge-* prefix
+- [01-04]: Force-kill fallback after graceful timeout to prevent hangs
 
 ### Pending Todos
 
@@ -60,10 +64,10 @@ None yet.
 
 ### Blockers/Concerns
 
-None - SDK Bridge is complete. Go gateway implementation (01-03) remains.
+None - Wave 1 完成 (01-01, 01-02, 01-03, 01-04)。准备进入 Wave 2 (01-05, 01-06)。
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Completed 01-02-PLAN.md (Node.js SDK Bridge)
+Stopped at: Completed 01-04-PLAN.md (跨平台进程管理 + 桥接嵌入)
 Resume file: None
