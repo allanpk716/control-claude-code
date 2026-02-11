@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 
 ## Current Position
 
-Phase: 2 of 10 (REST API & Persistence)
-Plan: 4 of 4 (COMPLETE)
+Phase: 3 of 10 (WebSocket Communication)
+Plan: Not started
 Status: Phase 2 Complete
-Last activity: 2026-02-12 - Completed 02-04-PLAN.md
+Last activity: 2026-02-12 - Phase 2 completed
 
-Progress: [████████░░] 40%
+Progress: [█████████░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
-- Average duration: 7.2 min
-- Total execution time: 1.33 hours
+- Total plans completed: 14
+- Average duration: 7.1 min
+- Total execution time: 1.66 hours
 
 **By Phase:**
 
@@ -72,12 +72,15 @@ Recent decisions affecting current work:
 - [02-03]: camelCase JSON fields for all API structs (toolUseId, sessionId, createdAt, etc.)
 - [02-03]: Permission endpoints return 404 SESSION_NOT_FOUND, 409 SESSION_NOT_RUNNING for state errors
 - [02-04]: Session restore from SQLite on gateway startup - sessions in stopped state persist
+- [02-04]: StopSession keeps session in map (stopped state); DeleteSession fully removes session
+- [02-04]: Restore failure is non-blocking - gateway continues startup with warning
+- [02-04]: Session restore from SQLite on gateway startup - sessions in stopped state persist
 - [02-04]: StopSession keeps session in map (stopped state); DeleteSession fully removes
 - [02-04]: Restore failure is non-blocking - gateway continues startup with warning
 
 ### Pending Todos
 
-None - Phase 2 progressing normally
+None
 
 ### Blockers/Concerns
 

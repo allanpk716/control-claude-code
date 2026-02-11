@@ -13,7 +13,7 @@ This roadmap delivers a Go gateway + React component library that brings Claude 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Gateway Foundation** - Go project scaffold, cross-platform process manager, Claude Code CLI interaction
-- [ ] **Phase 2: REST API & Persistence** - Session lifecycle endpoints and SQLite storage
+- [x] **Phase 2: REST API & Persistence** - Session lifecycle endpoints and SQLite storage
 - [ ] **Phase 3: WebSocket Communication** - Bidirectional real-time channel with heartbeat, state machine, backpressure
 - [ ] **Phase 4: Authentication & Security** - Token auth spanning REST and WebSocket, network binding config
 - [ ] **Phase 5: Frontend Scaffold & Connection Layer** - Vite library mode, Zustand stores, WebSocket connection manager
@@ -203,7 +203,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Gateway Foundation | 5/5 | Complete | 2026-02-11 |
-| 2. REST API & Persistence | 3/4 | In Progress | 2026-02-12 |
+| 2. REST API & Persistence | 4/4 | Complete | 2026-02-12 |
 | 3. WebSocket Communication | 0/4 | Not started | - |
 | 4. Authentication & Security | 0/2 | Not started | - |
 | 5. Frontend Scaffold & Connection Layer | 0/3 | Not started | - |
@@ -215,4 +215,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-11 (Phase 2 planned)*
+*Last updated: 2026-02-12 (Phase 2 complete)*
