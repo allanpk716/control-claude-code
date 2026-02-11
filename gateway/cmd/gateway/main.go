@@ -6,11 +6,14 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 
 	"github.com/allanpk716/control-claude-code/gateway/internal/config"
+	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/startup"
+	"github.com/allanpk716/control-claude-code/gateway/internal/store"
 )
 
 const (
@@ -37,9 +40,6 @@ func main() {
 	// Run startup checks
 	checks := startup.RunChecks()
 
-	// Print startup summary
-	printStartupSummary(cfg, checks)
-
 	// Check Node.js requirement
 	if !checks.NodeOK {
 		slog.Error("Node.js check failed - required for gateway operation")
@@ -61,21 +61,74 @@ func main() {
 		}
 	}
 
-	slog.Info("Gateway started successfully",
-		"bind_addr", cfg.BindAddr(),
-		"max_sessions", cfg.Process.MaxSessions,
-	)
+	// Create data directory if needed
+	dataDir := filepath.Dir(cfg.Store.Path)
+	if err := os.MkdirAll(dataDir, 0755); err != nil {
+		slog.Error("Failed to create data directory", "error", err, "path", dataDir)
+		os.Exit(1)
+	}
 
-	// Block until interrupt signal
-	// (Session manager will be integrated in future plans)
+	// Initialize store
+	st, err := store.NewStore(cfg.Store.Path)
+	if err != nil {
+		slog.Error("Failed to initialize store", "error", err)
+		os.Exit(1)
+	}
+
+	// Determine bridge path
+	bridgePath, bridgeMode := determineBridgePath()
+
+	// Create session manager
+	manager := session.NewSessionManager(cfg.Process, bridgePath, st, slog.Default())
+
+	// Print startup summary
+	printStartupSummary(cfg, checks, bridgeMode)
+
+	slog.Info("Gateway ready",
+		"sessions", manager.SessionCount(),
+		"bridge_mode", bridgeMode)
+
+	// Set up signal handling for graceful shutdown
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	// Block until signal
 	<-ctx.Done()
-	slog.Info("Gateway shutting down")
+
+	// Shutdown gracefully
+	slog.Info("Shutting down...")
+	if err := manager.Shutdown(); err != nil {
+		slog.Warn("Manager shutdown returned error", "error", err)
+	}
+
+	slog.Info("Gateway shutdown complete")
 }
 
-func printStartupSummary(cfg *config.Config, checks *startup.CheckResult) {
+// determineBridgePath determines the bridge path based on mode.
+// In dev mode, uses the source SDK bridge.
+// In production mode, would use extracted embedded files.
+func determineBridgePath() (string, string) {
+	// Try to find the SDK bridge in development mode
+	devPaths := []string{
+		"../sdk-bridge/dist/index.js",
+		"./sdk-bridge/dist/index.js",
+		"../../sdk-bridge/dist/index.js",
+	}
+
+	for _, path := range devPaths {
+		if _, err := os.Stat(path); err == nil {
+			absPath, _ := filepath.Abs(path)
+			return absPath, "dev"
+		}
+	}
+
+	// Fallback to embedded bridge (production)
+	// For now, use dev mode path
+	absPath, _ := filepath.Abs("./sdk-bridge/dist/index.js")
+	return absPath, "production"
+}
+
+func printStartupSummary(cfg *config.Config, checks *startup.CheckResult, bridgeMode string) {
 	fmt.Println()
 	fmt.Println("=== Claude Code Gateway ===")
 	fmt.Printf("Version: %s\n", gatewayVersion)
@@ -90,6 +143,7 @@ func printStartupSummary(cfg *config.Config, checks *startup.CheckResult) {
 	fmt.Printf("  Store Path: %s\n", cfg.Store.Path)
 	fmt.Printf("  Log Level: %s\n", cfg.Log.Level)
 	fmt.Printf("  Log Directory: %s\n", cfg.Log.Dir)
+	fmt.Printf("  Bridge Mode: %s\n", bridgeMode)
 	fmt.Println()
 	fmt.Println("Environment Checks:")
 	if checks.NodeOK {
