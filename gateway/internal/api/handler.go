@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -89,6 +90,25 @@ func (r *CreateSessionRequest) toSessionConfig() protocol.SessionConfig {
 		MaxTurns:         r.MaxTurns,
 		Model:            r.Model,
 	}
+}
+
+// FileSystemEntry represents a file or directory in a listing.
+type FileSystemEntry struct {
+	Name     string `json:"name"`
+	Path     string `json:"path"`
+	Type     string `json:"type"` // "file" or "directory"
+	Size     int64  `json:"size"`
+	Modified string `json:"modified"` // RFC3339 timestamp
+}
+
+// FileSystemInfo represents information about a file system path.
+type FileSystemInfo struct {
+	Path     string             `json:"path"`
+	Type     string             `json:"type"` // "file" or "directory"
+	Size     int64              `json:"size"`
+	Modified string             `json:"modified"` // RFC3339 timestamp
+	Exists   bool               `json:"exists"`
+	Children []FileSystemEntry  `json:"children,omitempty"` // For directories
 }
 
 // CreateSession handles POST /api/v1/sessions requests.
@@ -373,6 +393,95 @@ func (h *Handler) AbortSession(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, map[string]string{"status": "aborted"})
 }
 
+// QueryFileSystem handles GET /api/v1/fs/* requests.
+func (h *Handler) QueryFileSystem(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract path from wildcard (everything after /fs/)
+	path := chi.URLParam(r, "*")
+	if path == "" {
+		path = "."
+	}
+
+	// Check if path exists
+	info, err := os.Stat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			h.logger.DebugContext(ctx, "path not found", "path", path)
+			respondError(w, http.StatusNotFound, "PATH_NOT_FOUND", "Path does not exist")
+			return
+		}
+		h.logger.ErrorContext(ctx, "failed to stat path", "path", path, "error", err)
+		respondError(w, http.StatusInternalServerError, "FS_QUERY_FAILED", err.Error())
+		return
+	}
+
+	// Build response based on type
+	if info.IsDir() {
+		// Directory: read contents
+		entries, err := os.ReadDir(path)
+		if err != nil {
+			h.logger.ErrorContext(ctx, "failed to read directory", "path", path, "error", err)
+			respondError(w, http.StatusInternalServerError, "FS_QUERY_FAILED", err.Error())
+			return
+		}
+
+		// Build children list
+		children := make([]FileSystemEntry, 0, len(entries))
+		for _, entry := range entries {
+			childInfo, err := entry.Info()
+			if err != nil {
+				// Skip entries we can't get info for
+				continue
+			}
+
+			entryType := "file"
+			if entry.IsDir() {
+				entryType = "directory"
+			}
+
+			fullPath := path
+			if path != "." && path != "/" {
+				fullPath += "/" + entry.Name()
+			} else if path == "." {
+				fullPath = entry.Name()
+			} else {
+				fullPath += entry.Name()
+			}
+
+			children = append(children, FileSystemEntry{
+				Name:     entry.Name(),
+				Path:     fullPath,
+				Type:     entryType,
+				Size:     childInfo.Size(),
+				Modified: childInfo.ModTime().Format(time.RFC3339),
+			})
+		}
+
+		fsInfo := FileSystemInfo{
+			Path:     path,
+			Type:     "directory",
+			Size:     0,
+			Modified: info.ModTime().Format(time.RFC3339),
+			Exists:   true,
+			Children: children,
+		}
+
+		respondJSON(w, http.StatusOK, fsInfo)
+	} else {
+		// File: return file info
+		fsInfo := FileSystemInfo{
+			Path:     path,
+			Type:     "file",
+			Size:     info.Size(),
+			Modified: info.ModTime().Format(time.RFC3339),
+			Exists:   true,
+		}
+
+		respondJSON(w, http.StatusOK, fsInfo)
+	}
+}
+
 // RegisterRoutes registers all session management routes on the given router.
 func (h *Handler) RegisterRoutes(r chi.Router) {
 	r.Route("/api/v1", func(r chi.Router) {
@@ -387,5 +496,8 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 				r.Post("/abort", h.AbortSession)
 			})
 		})
+
+		// File system query endpoint
+		r.Get("/fs/*", h.QueryFileSystem)
 	})
 }
