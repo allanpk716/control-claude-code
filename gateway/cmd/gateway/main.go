@@ -84,6 +84,18 @@ func main() {
 	// Create session manager
 	manager := session.NewSessionManager(cfg.Process, bridgePath, st, slog.Default())
 
+	// Restore saved sessions from store
+	restoredCount, err := manager.RestoreSessions()
+	if err != nil {
+		slog.Warn("Failed to restore sessions from store",
+			"error", err,
+			"fallback", "continuing with empty session list")
+		// Don't exit: gateway can run with empty session list
+	} else if restoredCount > 0 {
+		slog.Info("Restored sessions from previous run",
+			"count", restoredCount)
+	}
+
 	// Create API handler
 	handler := api.NewHandler(manager, st, slog.Default())
 
