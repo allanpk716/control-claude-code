@@ -1,0 +1,24 @@
+{
+  "name": "@control-claude-code/sdk-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node.js SDK Bridge for Claude Code - wraps @anthropic-ai/claude-agent-sdk with JSON Lines stdin/stdout interface",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
