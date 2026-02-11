@@ -9,6 +9,7 @@ import (
 
 	"github.com/allanpk716/control-claude-code/gateway/internal/process"
 	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
+	"github.com/allanpk716/control-claude-code/gateway/internal/ws"
 )
 
 // WSHub is the interface for WebSocket Hub operations.
@@ -629,4 +630,111 @@ func (s *Session) HasWSClients() bool {
 	}
 
 	return hub.HasClients()
+}
+
+// bridgeEventToWSMessage converts a bridge event to a WebSocket message.
+// It maps bridge event types to WebSocket message types and creates the
+// appropriate payload structure.
+// Returns nil if the event should not be forwarded (e.g., heartbeat).
+func (s *Session) bridgeEventToWSMessage(eventType protocol.EventType, rawEvent json.RawMessage) (*ws.WSMessage, error) {
+	// Map bridge event types to WebSocket message types
+	var wsMsgType ws.WSMessageType
+	var payload interface{}
+
+	switch eventType {
+	case protocol.EventSessionReady:
+		wsMsgType = ws.WSMsgStateChange
+		payload = ws.StateChangePayload{
+			State: string(StateRunning),
+		}
+
+	case protocol.EventMessage:
+		wsMsgType = ws.WSMsgAIResponse
+		// Parse the message event to extract content
+		var msgEvent protocol.MessageEvent
+		if err := json.Unmarshal(rawEvent, &msgEvent); err != nil {
+			s.logger.Warn("failed to parse message event", "error", err)
+			// Fall back to raw message as content
+			payload = ws.AIResponsePayload{
+				Content:    string(msgEvent.Message),
+				IsStreaming: true,
+				MessageID:  ws.GenerateMessageID(),
+			}
+		} else {
+			// Use the raw message as content (SDK message structure is complex)
+			payload = ws.AIResponsePayload{
+				Content:    string(msgEvent.Message),
+				IsStreaming: true,
+				MessageID:  ws.GenerateMessageID(),
+			}
+		}
+
+	case protocol.EventPermissionRequest:
+		wsMsgType = ws.WSMsgPermissionRequest
+		var permEvent protocol.PermissionRequestEvent
+		if err := json.Unmarshal(rawEvent, &permEvent); err != nil {
+			s.logger.Warn("failed to parse permission_request event", "error", err)
+			return nil, err
+		}
+		payload = ws.PermissionRequestPayload{
+			ToolUseID: permEvent.ToolUseID,
+			Tool:      permEvent.Tool,
+			Input:     permEvent.Input,
+		}
+
+	case protocol.EventAskUser:
+		// Pass through ask_user events
+		wsMsgType = ws.WSMsgAIResponse
+		var askEvent protocol.AskUserEvent
+		if err := json.Unmarshal(rawEvent, &askEvent); err != nil {
+			s.logger.Warn("failed to parse ask_user event", "error", err)
+			return nil, err
+		}
+		// Treat ask_user as a special AI response
+		payload = ws.AIResponsePayload{
+			Content:    askEvent.Question,
+			IsStreaming: false,
+			MessageID:  askEvent.QuestionID,
+		}
+
+	case protocol.EventSessionComplete:
+		wsMsgType = ws.WSMsgStateChange
+		payload = ws.StateChangePayload{
+			State: string(StateStopped),
+		}
+
+	case protocol.EventSessionError:
+		wsMsgType = ws.WSMsgStateChange
+		var errEvent protocol.SessionErrorEvent
+	 errMsg := ""
+		if err := json.Unmarshal(rawEvent, &errEvent); err == nil {
+			errMsg = fmt.Sprintf("%s: %s", errEvent.Error.Code, errEvent.Error.Message)
+		}
+		payload = ws.StateChangePayload{
+			State: string(StateError),
+			Error: errMsg,
+		}
+
+	case protocol.EventHeartbeat:
+		// Do not forward heartbeat events - internal use only
+		return nil, nil
+
+	case protocol.EventBridgeReady:
+		// Do not forward bridge_ready events - internal use only
+		return nil, nil
+
+	default:
+		// Unknown event type - log but don't forward
+		s.logger.Debug("unknown event type not forwarded", "type", eventType)
+		return nil, nil
+	}
+
+	// Create the WebSocket message
+	msg, err := ws.NewWSMessage(wsMsgType, payload)
+	if err != nil {
+		s.logger.Error("failed to create WebSocket message", "error", err, "type", wsMsgType)
+		return nil, err
+	}
+
+	return msg, nil
 }
