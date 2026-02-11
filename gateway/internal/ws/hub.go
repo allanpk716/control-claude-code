@@ -24,6 +24,8 @@ type Hub struct {
 	onClientDisconnect func(clientID string)
 	// messageQueue caches broadcast messages for disconnection recovery
 	messageQueue *MessageQueue
+	// messageRouter handles routing of incoming messages to handlers
+	messageRouter *MessageRouter
 }
 
 // NewHub creates a new Hub for managing connections within a session.
@@ -51,6 +53,22 @@ func (h *Hub) SetOnClientDisconnect(handler func(clientID string)) {
 	h.onClientDisconnect = handler
 }
 
+// SetMessageRouter sets the message router for handling incoming messages.
+// This should be called before any clients are registered.
+func (h *Hub) SetMessageRouter(router *MessageRouter) {
+	h.messageRouter = router
+	// Set up the onMessage callback to route messages
+	h.onMessage = func(message []byte) {
+		// This is a placeholder - actual routing needs clientID
+		// The real routing happens in handleMessageWithClientID
+	}
+}
+
+// GetMessageRouter returns the message router.
+func (h *Hub) GetMessageRouter() *MessageRouter {
+	return h.messageRouter
+}
+
 // Register adds a client to the hub and starts its pumps.
 // The client will receive messages broadcast to the hub.
 // This method accepts interface{} to satisfy the session.WSHub interface.
@@ -67,9 +85,20 @@ func (h *Hub) Register(client interface{}) {
 	h.mu.Unlock()
 
 	// Set up message handler for the client
-	if h.onMessage != nil {
+	if h.messageRouter != nil {
+		// Create a closure that captures the client ID
+		clientID := c.ID()
+		c.SetOnMessage(func(message []byte) {
+			h.messageRouter.HandleMessage(message, clientID)
+		})
+	} else if h.onMessage != nil {
 		c.SetOnMessage(h.onMessage)
 	}
+
+	// Set up disconnect callback for heartbeat failures
+	c.SetOnDisconnect(func() {
+		h.Unregister(c.ID())
+	})
 
 	// Start the client's read and write pumps
 	c.Run()
