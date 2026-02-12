@@ -10,7 +10,10 @@ import { ChatContainer } from './ChatContainer'
 import { ChatInput } from './ChatInput'
 import { MessageActions } from './MessageActions'
 import { NetworkStatus } from '../feedback'
+import { PermissionModeSelector } from '../toolbar/PermissionModeSelector'
+import { PermissionRequestCard } from './PermissionRequestCard'
 import { useStopGeneration } from '../../hooks/useStopGeneration'
+import { usePermissionDecision } from '../../hooks/usePermissionDecision'
 
 export interface ChatInterfaceProps {
   /** WebSocket base URL */
@@ -60,6 +63,9 @@ export function ChatInterface({
   const { requestStop, confirmDialog } = useStopGeneration(
     manager ?? { send: () => false }
   )
+
+  // Permission decision hook
+  const { currentRequest, queueCount, approve, reject } = usePermissionDecision(manager)
 
   // Initialize connection
   useEffect(() => {
@@ -115,11 +121,29 @@ export function ChatInterface({
 
   const isStreaming = streamingMessageId !== null
 
+  // Ctrl+P shortcut for permission mode selector
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault()
+        // Focus the permission mode button
+        const button = document.querySelector('[data-radix-collection-item]') as HTMLElement
+        if (button) {
+          button.click()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
   return (
     <div className={`h-full flex flex-col bg-white dark:bg-gray-900 ${className ?? ''}`}>
-      {/* Network status indicator */}
-      <div className="flex justify-end p-2">
+      {/* Top toolbar */}
+      <div className="flex justify-between items-center p-2 border-b border-gray-200 dark:border-gray-700">
         <NetworkStatus />
+        <PermissionModeSelector sessionId={sessionId} />
       </div>
 
       {/* Chat container with messages and input */}
@@ -134,6 +158,16 @@ export function ChatInterface({
               isStreaming={isStreaming}
               placeholder="Type a message to Claude..."
             />
+          }
+          footerSlot={
+            currentRequest ? (
+              <PermissionRequestCard
+                request={currentRequest}
+                queueCount={queueCount}
+                onApprove={approve}
+                onReject={reject}
+              />
+            ) : undefined
           }
         />
       </div>
