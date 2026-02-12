@@ -32,7 +32,7 @@ export interface SessionActions {
 
 export type SessionSlice = SessionStateData & SessionActions
 
-const initialSessionState: SessionStateData = {
+export const initialSessionState: SessionStateData = {
   currentSession: null,
   availableSessions: [],
 }

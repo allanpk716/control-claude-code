@@ -26,7 +26,7 @@ export interface MessagesActions {
 
 export type MessagesSlice = MessagesStateData & MessagesActions
 
-const initialMessagesState: MessagesStateData = {
+export const initialMessagesState: MessagesStateData = {
   items: [],
   lastMessageId: null,
   streamingMessageId: null,

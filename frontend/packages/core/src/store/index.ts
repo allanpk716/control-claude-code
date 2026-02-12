@@ -14,8 +14,22 @@ import {
 import type { ConnectionManager, ConnectionEvent } from '../connection'
 import type { WSMessage } from '../types/messages'
 
+// Initial states for reset
+import { initialConnectionState } from './connectionSlice'
+import { initialSessionState } from './sessionSlice'
+import { initialMessagesState } from './messagesSlice'
+import { initialPermissionsState } from './permissionsSlice'
+
 // Combined store type
 export type BoundStore = ConnectionSlice & SessionSlice & MessagesSlice & PermissionsSlice
+
+// Combined initial state for reset
+const initialState = {
+  ...initialConnectionState,
+  ...initialSessionState,
+  ...initialMessagesState,
+  ...initialPermissionsState,
+}
 
 // Create combined store with devtools
 export const useStore = create<BoundStore>()(
@@ -25,6 +39,8 @@ export const useStore = create<BoundStore>()(
       ...createSessionSlice(...args),
       ...createMessagesSlice(...args),
       ...createPermissionsSlice(...args),
+      // Override reset to reset all slices
+      reset: () => args[0](initialState),
     }),
     {
       name: 'ControlClaudeCode',

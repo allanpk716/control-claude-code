@@ -25,7 +25,7 @@ export interface PermissionsActions {
 
 export type PermissionsSlice = PermissionsStateData & PermissionsActions
 
-const initialPermissionsState: PermissionsStateData = {
+export const initialPermissionsState: PermissionsStateData = {
   mode: 'ask',
   pendingRequests: [],
 }

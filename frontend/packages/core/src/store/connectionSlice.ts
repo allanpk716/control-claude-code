@@ -19,7 +19,7 @@ export interface ConnectionActions {
 
 export type ConnectionSlice = ConnectionState & ConnectionActions
 
-const initialConnectionState: ConnectionState = {
+export const initialConnectionState: ConnectionState = {
   status: 'disconnected',
   reconnectAttempts: 0,
   lastConnectedAt: null,
