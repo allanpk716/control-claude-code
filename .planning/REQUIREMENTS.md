@@ -37,9 +37,9 @@
 
 ### 认证与安全
 
-- [ ] **SEC-01**: Token 认证机制，支持局域网访问
-- [ ] **SEC-02**: 默认绑定 localhost，可配置绑定地址
-- [ ] **SEC-03**: WebSocket 连接认证（Token 验证）
+- [x] **SEC-01**: Token 认证机制，支持局域网访问
+- [x] **SEC-02**: 默认绑定 localhost，可配置绑定地址
+- [x] **SEC-03**: WebSocket 连接认证（Token 验证）
 
 ### 数据存储
 
@@ -145,9 +145,9 @@
 | WS-07 | Phase 3 | Pending |
 | WS-08 | Phase 3 | Pending |
 | WS-09 | Phase 3 | Pending |
-| SEC-01 | Phase 4 | Pending |
-| SEC-02 | Phase 4 | Pending |
-| SEC-03 | Phase 4 | Pending |
+| SEC-01 | Phase 4 | Complete |
+| SEC-02 | Phase 4 | Complete |
+| SEC-03 | Phase 4 | Complete |
 | DB-01 | Phase 2 | Complete |
 | DB-02 | Phase 2 | Complete |
 | CHAT-01 | Phase 7 | Pending |
@@ -182,4 +182,4 @@
 
 ---
 *Requirements defined: 2026-02-11*
-*Last updated: 2026-02-11 (Phase 1 completed - GW-01 to GW-06)*
+*Last updated: 2026-02-12 (Phase 4 completed - SEC-01 to SEC-03)*
