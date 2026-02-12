@@ -3,4 +3,9 @@
  * Configure test environment and global utilities here.
  */
 
-// Test setup will be configured as needed in future plans
+import { vi } from 'vitest'
+
+// Mock crypto.randomUUID for tests
+vi.stubGlobal('crypto', {
+  randomUUID: () => 'test-uuid-' + Math.random().toString(36).slice(2),
+})
