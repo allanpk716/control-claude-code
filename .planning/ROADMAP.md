@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: WebSocket Communication** - Bidirectional real-time channel with heartbeat, state machine, backpressure
 - [x] **Phase 4: Authentication & Security** - Token auth spanning REST and WebSocket, network binding config
 - [x] **Phase 5: Frontend Scaffold & Connection Layer** - Vite library mode, Zustand stores, WebSocket connection manager
-- [ ] **Phase 6: Streaming Renderer & Virtual Scroll** - Incremental markdown rendering and virtualized message list
+- [x] **Phase 6: Streaming Renderer & Virtual Scroll** - Incremental markdown rendering and virtualized message list
 - [ ] **Phase 7: Chat Interface** - Message input, conversation history, code highlighting
 - [ ] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
 - [ ] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
@@ -126,9 +126,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — Streaming markdown renderer with Streamdown, Shiki syntax highlighting, copy button
-- [ ] 06-02-PLAN.md — Virtualized message list with React Virtuoso, collapsible long messages
-- [ ] 06-03-PLAN.md — Auto-scroll behavior with use-stick-to-bottom, scroll-to-bottom button, store integration
+- [x] 06-01-PLAN.md — Streaming markdown renderer with react-markdown, Shiki syntax highlighting, MathJax, copy button
+- [x] 06-02-PLAN.md — Virtualized message list with React Virtuoso, collapsible long messages
+- [x] 06-03-PLAN.md — Auto-scroll behavior with use-stick-to-bottom, scroll-to-bottom button, store integration
 
 ### Phase 7: Chat Interface
 **Goal**: Users can have a full conversation with Claude Code through the web — send messages, see streaming replies with formatted markdown and highlighted code
@@ -212,7 +212,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 3. WebSocket Communication | 7/7 | Complete | 2026-02-12 |
 | 4. Authentication & Security | 2/2 | Complete | 2026-02-12 |
 | 5. Frontend Scaffold & Connection Layer | 3/3 | Complete | 2026-02-12 |
-| 6. Streaming Renderer & Virtual Scroll | 0/3 | Ready | - |
+| 6. Streaming Renderer & Virtual Scroll | 3/3 | Complete | 2026-02-12 |
 | 7. Chat Interface | 0/4 | Not started | - |
 | 8. Permission System | 0/3 | Not started | - |
 | 9. Command Execution & Slash Commands | 0/4 | Not started | - |
@@ -220,4 +220,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 5 completed)*
+*Last updated: 2026-02-12 (Phase 6 completed)*

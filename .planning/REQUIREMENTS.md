@@ -49,12 +49,12 @@
 ### 消息交互组件
 
 - [ ] **CHAT-01**: 消息输入框组件，支持发送文本消息
-- [ ] **CHAT-02**: AI 回复流式渲染（打字机效果）
+- [x] **CHAT-02**: AI 回复流式渲染（打字机效果）
 - [ ] **CHAT-03**: Markdown 渲染（react-markdown）
 - [ ] **CHAT-04**: 代码块语法高亮（Shiki，懒加载语言包）
 - [ ] **CHAT-05**: 对话历史展示，区分用户消息和 AI 回复
-- [ ] **CHAT-06**: 虚拟滚动渲染（@tanstack/react-virtual），几百条消息不卡顿
-- [ ] **CHAT-07**: 增量流式渲染，避免 Markdown 重解析风暴
+- [x] **CHAT-06**: 虚拟滚动渲染（React Virtuoso），几百条消息不卡顿
+- [x] **CHAT-07**: 增量流式渲染，避免 Markdown 重解析风暴
 
 ### 权限控制组件
 
@@ -151,12 +151,12 @@
 | DB-01 | Phase 2 | Complete |
 | DB-02 | Phase 2 | Complete |
 | CHAT-01 | Phase 7 | Pending |
-| CHAT-02 | Phase 6 | Pending |
+| CHAT-02 | Phase 6 | Complete |
 | CHAT-03 | Phase 7 | Pending |
 | CHAT-04 | Phase 7 | Pending |
 | CHAT-05 | Phase 7 | Pending |
-| CHAT-06 | Phase 6 | Pending |
-| CHAT-07 | Phase 6 | Pending |
+| CHAT-06 | Phase 6 | Complete |
+| CHAT-07 | Phase 6 | Complete |
 | PERM-01 | Phase 8 | Pending |
 | PERM-02 | Phase 8 | Pending |
 | PERM-03 | Phase 8 | Pending |
@@ -182,4 +182,4 @@
 
 ---
 *Requirements defined: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 5 completed - LIB-02 to LIB-04)*
+*Last updated: 2026-02-12 (Phase 6 completed - CHAT-02, CHAT-06, CHAT-07)*
