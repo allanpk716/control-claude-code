@@ -1,5 +1,7 @@
 import { StreamingMarkdownRenderer } from '../markdown'
 import { CollapsibleMessage } from './CollapsibleMessage'
+import { MessageActions } from './MessageActions'
+import { MessageStatus, type MessageSendStatus } from './MessageStatus'
 
 export interface Message {
   id: string
@@ -15,6 +17,10 @@ export interface MessageItemProps {
   message: Message
   /** Whether this message is currently being streamed */
   isStreaming?: boolean
+  /** Send status of the message */
+  status?: MessageSendStatus
+  /** Retry callback for failed AI messages */
+  onRetry?: () => void
   /** Additional CSS classes */
   className?: string
 }
@@ -29,6 +35,8 @@ export interface MessageItemProps {
 export function MessageItem({
   message,
   isStreaming = false,
+  status = 'sent',
+  onRetry,
   className,
 }: MessageItemProps) {
   const isUser = message.type === 'user'
@@ -49,53 +57,45 @@ export function MessageItem({
     <div
       className={`flex ${isUser ? 'justify-end' : 'justify-start'} ${className ?? ''}`}
     >
-      <div
-        className={`max-w-[85%] md:max-w-[75%] rounded-2xl px-4 py-3 ${
-          isUser
-            ? 'bg-blue-500 text-white rounded-br-md'
-            : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-md'
-        }`}
-      >
-        {/* Message content with markdown rendering */}
-        <CollapsibleMessage>
-          <StreamingMarkdownRenderer
-            content={message.content}
-            isStreaming={isStreaming}
-            className={isUser ? 'prose-invert' : ''}
-          />
-        </CollapsibleMessage>
-
-        {/* Timestamp */}
+      <div className="group relative max-w-[85%] md:max-w-[75%]">
         <div
-          className={`text-xs mt-1 ${
+          className={`rounded-2xl px-4 py-3 ${
             isUser
-              ? 'text-blue-100'
-              : 'text-gray-400 dark:text-gray-500'
+              ? 'bg-blue-500 text-white rounded-br-md'
+              : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-md'
           }`}
         >
-          {formatTimestamp(message.timestamp)}
+          {/* Message content with markdown rendering */}
+          <CollapsibleMessage>
+            <StreamingMarkdownRenderer
+              content={message.content}
+              isStreaming={isStreaming}
+              className={isUser ? 'prose-invert' : ''}
+            />
+          </CollapsibleMessage>
+
+          {/* Streaming cursor */}
+          {isStreaming && (
+            <span className="inline-block w-2 h-4 ml-0.5 bg-current animate-pulse align-middle" />
+          )}
+
+          {/* Status indicator */}
+          <div className="mt-1">
+            <MessageStatus
+              status={status}
+              timestamp={message.timestamp}
+              isUser={isUser}
+            />
+          </div>
         </div>
+
+        {/* Hover actions */}
+        <MessageActions
+          content={message.content}
+          isAi={!isUser}
+          onRetry={onRetry}
+        />
       </div>
     </div>
   )
-}
-
-/**
- * Format timestamp to human-readable string.
- */
-function formatTimestamp(timestamp: number): string {
-  const date = new Date(timestamp)
-  const now = new Date()
-  const isToday = date.toDateString() === now.toDateString()
-
-  if (isToday) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  }
-
-  return date.toLocaleDateString([], {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 }
