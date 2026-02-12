@@ -1,0 +1,246 @@
+/**
+ * WebSocket message types matching the backend protocol (gateway/internal/ws/message.go)
+ * All fields use camelCase to match the JSON serialization on the backend.
+ */
+
+// ============================================================================
+// Message Type Constants
+// ============================================================================
+
+/**
+ * WebSocket message type constants.
+ * Client -> Server types are sent by the frontend to the gateway.
+ * Server -> Client types are received by the frontend from the gateway.
+ */
+export const WSMessageType = {
+  // Client -> Server
+  UserMessage: 'user_message',
+  SlashCommand: 'slash_command',
+  ApproveRequest: 'approve_request',
+  Pong: 'pong',
+  SyncRequest: 'sync_request',
+
+  // Server -> Client
+  AIResponse: 'ai_response',
+  PermissionRequest: 'permission_request',
+  StateChange: 'state_change',
+  CommandOutput: 'command_output',
+  Ping: 'ping',
+  SyncMessages: 'sync_messages',
+  Error: 'error',
+  UserMessageBroadcast: 'user_message_broadcast',
+} as const
+
+export type WSMessageTypeValue = (typeof WSMessageType)[keyof typeof WSMessageType]
+
+// ============================================================================
+// WebSocket Message Envelope
+// ============================================================================
+
+/**
+ * Standard WebSocket message envelope.
+ * All messages between client and server follow this structure.
+ */
+export interface WSMessage<T = unknown> {
+  /** Unique message identifier (UUID v4 format) */
+  id: string
+  /** Message type */
+  type: WSMessageTypeValue
+  /** Unix timestamp in milliseconds */
+  timestamp: number
+  /** Message-specific payload data */
+  payload: T
+}
+
+/**
+ * Raw WebSocket message with unparsed payload.
+ * Used when the payload type is not yet known.
+ */
+export interface WSMessageRaw {
+  id: string
+  type: WSMessageTypeValue
+  timestamp: number
+  payload: unknown
+}
+
+// ============================================================================
+// Client -> Server Payload Types
+// ============================================================================
+
+/**
+ * Payload for sending a user message to Claude.
+ */
+export interface UserMessagePayload {
+  /** User's text message */
+  message: string
+  /** Optional array of base64-encoded images */
+  images?: string[]
+}
+
+/**
+ * Payload for executing a slash command.
+ */
+export interface SlashCommandPayload {
+  /** The slash command (e.g., "/clear", "/help") */
+  command: string
+}
+
+/**
+ * Payload for responding to a permission request.
+ */
+export interface ApproveRequestPayload {
+  /** ID of the tool use request being responded to */
+  toolUseId: string
+  /** Whether the request was approved */
+  approved: boolean
+}
+
+/**
+ * Payload for requesting message sync after reconnection.
+ */
+export interface SyncRequestPayload {
+  /** ID of the last message received by client */
+  lastMessageId: string
+}
+
+/**
+ * Payload for responding to server ping.
+ */
+export type PongPayload = Record<string, never>
+
+// ============================================================================
+// Server -> Client Payload Types
+// ============================================================================
+
+/**
+ * Payload for AI response (streaming).
+ */
+export interface AIResponsePayload {
+  /** Text content of the response */
+  content: string
+  /** Whether more content will follow */
+  isStreaming: boolean
+  /** Unique identifier for this AI response */
+  messageId: string
+}
+
+/**
+ * Payload for permission request from Claude.
+ */
+export interface PermissionRequestPayload {
+  /** Unique identifier for this permission request */
+  toolUseId: string
+  /** Name of the tool requesting permission */
+  tool: string
+  /** Tool input parameters (structure varies by tool) */
+  input: unknown
+}
+
+/**
+ * Payload for session state change notification.
+ */
+export interface StateChangePayload {
+  /** New session state */
+  state: string
+  /** Error message if state is "error" */
+  error?: string
+}
+
+/**
+ * Payload for command execution output.
+ */
+export interface CommandOutputPayload {
+  /** Command output text */
+  output: string
+  /** Whether the command has finished */
+  isComplete: boolean
+}
+
+/**
+ * Payload for message sync response.
+ */
+export interface SyncMessagesPayload {
+  /** Messages to sync */
+  messages: WSMessageRaw[]
+}
+
+/**
+ * Payload for error notification.
+ */
+export interface ErrorPayload {
+  /** Error code */
+  code: string
+  /** Human-readable error message */
+  message: string
+}
+
+/**
+ * Payload for user message broadcast (sent to all clients).
+ */
+export interface UserMessageBroadcastPayload {
+  /** ID of the client that sent the message */
+  clientId: string
+  /** User's message content */
+  message: string
+  /** Timestamp when message was sent */
+  timestamp: number
+}
+
+/**
+ * Payload for server ping (requires pong response).
+ */
+export type PingPayload = Record<string, never>
+
+// ============================================================================
+// WebSocket Connection Constants
+// ============================================================================
+
+/**
+ * WebSocket connection constants matching backend configuration.
+ */
+export const WSConstants = {
+  /** Interval between ping messages (30 seconds) */
+  PingInterval: 30000,
+  /** Timeout waiting for pong response (10 seconds) */
+  PongTimeout: 10000,
+  /** Number of missed pongs before disconnect (3) */
+  MaxConsecutivePongFailures: 3,
+  /** Maximum message size in bytes (512KB) */
+  MaxMessageSize: 512 * 1024,
+} as const
+
+// ============================================================================
+// Session State Types
+// ============================================================================
+
+/**
+ * Session state values.
+ */
+export type SessionState =
+  | 'idle'
+  | 'starting'
+  | 'running'
+  | 'stopped'
+  | 'error'
+  | 'exited'
+
+// ============================================================================
+// Connection State Types
+// ============================================================================
+
+/**
+ * Connection state values exposed to UI.
+ */
+export type ConnectionState = 'connected' | 'disconnected' | 'reconnecting'
+
+/**
+ * Connection status information.
+ */
+export interface ConnectionStatus {
+  /** Current connection state */
+  state: ConnectionState
+  /** Number of reconnection attempts (0 when connected) */
+  reconnectAttempts: number
+  /** Error message if connection failed */
+  error?: string
+}
