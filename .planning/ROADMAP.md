@@ -108,12 +108,12 @@ Plans:
   2. Connection manager establishes a WebSocket connection to the gateway and reflects connection state (connecting, connected, disconnected, reconnecting)
   3. Zustand stores receive and hold gateway messages without requiring a React Provider wrapper
   4. Core layer (connection manager, stores) is importable independently from UI components
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 05-01: Vite + React project scaffold, monorepo structure, dev server with gateway proxy
-- [ ] 05-02: WebSocket connection manager (connect, reconnect, heartbeat client, state machine)
-- [ ] 05-03: Zustand store architecture — session store, message store, permission store, connection store
+- [ ] 05-01-PLAN.md — Vite + React project scaffold, monorepo structure, dev server with gateway proxy
+- [ ] 05-02-PLAN.md — WebSocket connection manager (connect, reconnect, heartbeat client, state machine)
+- [ ] 05-03-PLAN.md — Zustand store architecture with slices (connection, session, messages, permissions)
 
 ### Phase 6: Streaming Renderer & Virtual Scroll
 **Goal**: Messages render incrementally during streaming without re-parsing completed content, and hundreds of messages scroll smoothly via virtualization
