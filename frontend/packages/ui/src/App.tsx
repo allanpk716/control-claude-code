@@ -1,16 +1,22 @@
+import { ToastProvider } from './components/feedback'
+import { ChatInterface } from './components/chat'
+
 /**
- * Placeholder App component for development testing.
- * This will be replaced with actual components in later phases.
+ * Main App component for development and demo purposes.
+ *
+ * Features:
+ * - Full-screen ChatInterface demo
+ * - ToastProvider for notification support
+ * - Environment-based gateway URL configuration
  */
 export function App() {
   return (
-    <div className="min-h-screen bg-gray-100 p-4">
-      <h1 className="text-2xl font-bold text-gray-900">Control Claude Code</h1>
-      <p className="text-gray-600 mt-2">Frontend scaffold ready</p>
-      <div className="mt-4 p-4 bg-white rounded-lg shadow">
-        <h2 className="text-lg font-semibold text-gray-800">Connection Status</h2>
-        <p className="text-sm text-gray-500">WebSocket connection will be implemented in Plan 02</p>
-      </div>
+    <div className="h-screen w-screen">
+      <ToastProvider />
+      <ChatInterface
+        baseUrl={import.meta.env.VITE_GATEWAY_URL || 'ws://127.0.0.1:8080'}
+        sessionId="demo-session"
+      />
     </div>
   )
 }
