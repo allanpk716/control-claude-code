@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 5 of 10 (Frontend Scaffold & Connection Layer) - In progress
-Plan: 01 of 2 complete
-Status: In progress
-Last activity: 2026-02-12 - Completed 05-01-PLAN.md
+Plan: 02 of 2 complete
+Status: Phase complete
+Last activity: 2026-02-12 - Completed 05-02-PLAN.md
 
-Progress: [██████████░░] 73%
+Progress: [███████████░] 77%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 23
+- Total plans completed: 24
 - Average duration: 6.1 min
-- Total execution time: 2.43 hours
+- Total execution time: 2.5 hours
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [██████████░░] 73%
 | 02    | 4     | 4        | 4     | 3.5 min  |
 | 03    | 7     | 7        | 7     | 4.4 min  |
 | 04    | 2     | 2        | 2     | 6.5 min  |
-| 05    | 1     | 1        | 2     | 7.0 min  |
+| 05    | 2     | 2        | 2     | 6.5 min  |
 
 **Recent Trend:**
-- Last 2 plans: 04-02 (9 min), 05-01 (7 min)
-- Trend: Frontend scaffold complete, ready for connection manager
+- Last 2 plans: 05-01 (7 min), 05-02 (6 min)
+- Trend: Phase 5 complete, ready for Phase 6
 
 *Updated after each plan completion*
 
@@ -109,6 +109,11 @@ Recent decisions affecting current work:
 - [05-01]: All 13 WebSocket message types defined with camelCase matching backend JSON
 - [05-01]: Vite proxy configuration for /api and /ws to avoid CORS
 - [05-01]: Zustand for state management (planned in 05-02)
+- [05-02]: ConnectionStatus has 4 states: connecting, connected, disconnected, reconnecting
+- [05-02]: Exponential backoff: 1s -> 2s -> 4s -> 8s -> 16s -> 30s (capped)
+- [05-02]: Jitter: ±10% to prevent thundering herd
+- [05-02]: Connection timeout: 10 seconds (configurable)
+- [05-02]: Heartbeat: respond to server ping with pong
 
 ### Pending Todos
 
@@ -121,6 +126,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 5 (Frontend Scaffold & Connection Layer) - 05-01 complete
+Current activity: Phase 5 (Frontend Scaffold & Connection Layer) - Complete
 Resume file: None
-Next plan: 05-02 (WebSocket connection manager and Zustand store)
+Next plan: Phase 6 (Streaming Renderer & Virtual Scroll)
