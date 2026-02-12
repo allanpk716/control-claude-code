@@ -24,6 +24,7 @@
   "dependencies": {
     "@control-claude-code/core": "*",
     "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-dropdown-menu": "^2.1.16",
     "re-resizable": "^6.11.2",
     "react-hot-toast": "^2.6.0",
     "react-textarea-autosize": "^8.5.9",
