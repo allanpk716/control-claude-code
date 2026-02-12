@@ -93,11 +93,11 @@ Note: Command output streaming (WS-07) message type is defined but actual implem
   1. Requests without a valid token are rejected with 401 on both REST and WebSocket endpoints
   2. Gateway binds to localhost by default and can be configured to bind to a LAN address
   3. WebSocket upgrade requests require token validation before the connection is established
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 04-01: Token generation, validation middleware for Gin, configuration for bind address
-- [ ] 04-02: WebSocket authentication (token in query param or first message), secure defaults
+- [ ] 04-01-PLAN.md — JWT service, key management, config and database schema for auth
+- [ ] 04-02-PLAN.md — HTTP/WS authentication middleware, rate limiting, token API, integration
 
 ### Phase 5: Frontend Scaffold & Connection Layer
 **Goal**: A React component library project with working WebSocket connection manager and state stores that can connect to the gateway
