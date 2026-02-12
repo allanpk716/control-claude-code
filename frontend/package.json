@@ -36,9 +36,11 @@
     "@shikijs/rehype": "^3.22.0",
     "better-react-mathjax": "^3.0.0",
     "react-markdown": "^10.1.0",
+    "react-virtuoso": "^4.18.1",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "shiki": "^3.22.0"
+    "shiki": "^3.22.0",
+    "use-stick-to-bottom": "^1.1.3"
   }
 }
