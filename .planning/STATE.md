@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 8 — Permission System (Ready to Start)
+**Current focus:** Phase 8 — Permission System (In Progress)
 
 ## Current Position
 
-Phase: 7 of 10 (Chat Interface) - Complete
-Plan: 4 of 4 complete
-Status: Complete
-Last activity: 2026-02-12 - Completed 07-04-PLAN.md (ChatInterface Integration)
+Phase: 8 of 10 (Permission System) - In Progress
+Plan: 1 of 4 complete
+Status: In progress
+Last activity: 2026-02-12 - Completed 08-01-PLAN.md (Permission Mode REST API & Store)
 
-Progress: [████████████████] 100%
+Progress: [████████████████░░] 81%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 32
+- Total plans completed: 33
 - Average duration: 5.6 min
-- Total execution time: 3.0 hours
+- Total execution time: 3.1 hours
 
 **By Phase:**
 
@@ -34,10 +34,11 @@ Progress: [████████████████] 100%
 | 05    | 3     | 3        | 3     | 8.3 min  |
 | 06    | 3     | 3        | 3     | 4.0 min  |
 | 07    | 4     | 4        | 4     | 5.3 min  |
+| 08    | 1     | 1        | 4     | 5.6 min  |
 
 **Recent Trend:**
-- Last 4 plans: 07-01 (7 min), 07-02 (4 min), 07-03 (4 min), 07-04 (6 min)
-- Trend: Chat Interface complete with all components integrated
+- Last 4 plans: 07-02 (4 min), 07-03 (4 min), 07-04 (6 min), 08-01 (6 min)
+- Trend: Permission System phase started with REST API endpoint
 
 *Updated after each plan completion*
 
@@ -72,6 +73,8 @@ Recent decisions affecting current work:
 - [07-03]: 0ms/150ms/300ms stagger for typing animation
 - [07-04]: useShallow from zustand/react/shallow to prevent infinite loops
 - [07-04]: vite.config.ts outDir must be 'dist' not '../../dist/core' for monorepo
+- [08-01]: Default permission mode is bypassPermissions per CONTEXT.md decision
+- [08-01]: Permission mode persisted to SQLite for gateway restart survival
 
 ### Pending Todos
 
@@ -84,6 +87,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 7 (Chat Interface) - Complete
+Current activity: Phase 8 (Permission System) - In Progress
 Resume file: None
-Next phase: Phase 8 - Permission System
+Next plan: 08-02 - Permission Mode Toggle UI
