@@ -153,15 +153,16 @@ Plans:
 **Depends on**: Phase 5, Phase 7
 **Requirements**: PERM-01, PERM-02, PERM-03
 **Success Criteria** (what must be TRUE):
-  1. When Claude Code requests permission, a modal appears showing what operation is being requested
+  1. When Claude Code requests permission, an embedded card appears showing what operation is being requested (tool name, target path, risk level)
   2. User can approve or reject each permission request and the decision reaches Claude Code within seconds
-  3. User can switch between permission modes (always ask, auto-approve, read-only) and the mode persists across sessions
-**Plans**: TBD
+  3. User can switch between permission modes (bypassPermissions, ask) and the mode persists across sessions
+**Plans:** 4 plans
 
 Plans:
-- [ ] 08-01: Permission request modal component — operation details, approve/reject buttons
-- [ ] 08-02: Permission mode switcher UI and persistence (Zustand store + REST API to SQLite)
-- [ ] 08-03: End-to-end permission flow — WebSocket event to modal to REST decision to Claude Code
+- [ ] 08-01-PLAN.md — Backend API and Store extension (SetPermissionMode REST API, permissionsSlice update)
+- [ ] 08-02-PLAN.md — PermissionRequestCard component and usePermissionDecision hook
+- [ ] 08-03-PLAN.md — PermissionModeSelector component and usePermissionMode hook with Radix UI dropdown
+- [ ] 08-04-PLAN.md — ChatInterface integration with footerSlot and Ctrl+P shortcut
 
 ### Phase 9: Command Execution & Slash Commands
 **Goal**: Users can execute shell commands in the session's working directory with live output, and discover/autocomplete Claude Code slash commands
@@ -214,10 +215,10 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 5. Frontend Scaffold & Connection Layer | 3/3 | Complete | 2026-02-12 |
 | 6. Streaming Renderer & Virtual Scroll | 3/3 | Complete | 2026-02-12 |
 | 7. Chat Interface | 4/4 | Complete | 2026-02-12 |
-| 8. Permission System | 0/3 | Not started | - |
+| 8. Permission System | 0/4 | Ready to start | - |
 | 9. Command Execution & Slash Commands | 0/4 | Not started | - |
 | 10. Session Management & Packaging | 0/5 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 7 completed)*
+*Last updated: 2026-02-12 (Phase 8 planned)*
