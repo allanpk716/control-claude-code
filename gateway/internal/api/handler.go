@@ -36,7 +36,25 @@ func NewHandler(sm *session.SessionManager, s *store.Store, logger *slog.Logger)
 		// Get or create Hub using the session manager
 		hub := sm.GetOrCreateWSHub(sessionID, func(sid string) session.WSHub {
 			// Factory function to create a new Hub
-			return ws.NewHub(sid, logger)
+			hub := ws.NewHub(sid, logger)
+
+			// Create message router with callbacks to session manager
+			router := ws.NewMessageRouter(
+				sid,
+				hub,
+				logger,
+				func(sessionID string, message string) error {
+					return sm.SendMessage(sessionID, message)
+				},
+				func(sessionID string, toolUseID string, approved bool) error {
+					return sm.ApprovePermission(sessionID, toolUseID, approved)
+				},
+			)
+
+			// Connect the router to the hub
+			hub.SetMessageRouter(router)
+
+			return hub
 		})
 
 		if hub == nil {
