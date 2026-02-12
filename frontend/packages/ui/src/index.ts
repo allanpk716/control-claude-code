@@ -12,13 +12,27 @@ export {
   MessageItem,
   CollapsibleMessage,
   ScrollToBottom,
+  ChatInput,
+  FormatToolbar,
+  ChatInterface,
+  PermissionRequestCard,
   type ChatContainerProps,
   type MessageListProps,
   type MessageItemProps,
   type Message,
   type CollapsibleMessageProps,
   type ScrollToBottomProps,
+  type ChatInputProps,
+  type FormatToolbarProps,
+  type ChatInterfaceProps,
+  type PermissionRequestCardProps,
 } from './components/chat'
+
+// Dialogs
+export { ConfirmDialog, type ConfirmDialogProps } from './components/dialogs'
+
+// Feedback
+export { NetworkStatus, type NetworkStatusProps } from './components/feedback'
 
 // Toolbar components
 export {
@@ -27,7 +41,17 @@ export {
 } from './components/toolbar'
 
 // Hooks
-export { useAutoScroll, type UseAutoScrollOptions, type AutoScrollState } from './hooks'
+export {
+  useAutoScroll,
+  useDraft,
+  useStopGeneration,
+  usePermissionDecision,
+  usePermissionMode,
+  type UseAutoScrollOptions,
+  type AutoScrollState,
+  type UsePermissionDecisionReturn,
+  type UsePermissionModeReturn,
+} from './hooks'
 
 // App component
 export { App } from './App'
