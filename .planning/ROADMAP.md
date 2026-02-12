@@ -143,10 +143,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — ChatInput component with auto-expand, resize, formatting toolbar, draft persistence
-- [ ] 07-02-PLAN.md — Stop generation mechanism with confirmation dialog, toast notifications, network status
-- [ ] 07-03-PLAN.md — MessageItem enhancement with hover actions, status indicators, streaming animation
-- [ ] 07-04-PLAN.md — ChatInterface integration connecting all components to store and connection manager
+- [x] 07-01-PLAN.md — ChatInput component with auto-expand, resize, formatting toolbar, draft persistence
+- [x] 07-02-PLAN.md — Stop generation mechanism with confirmation dialog, toast notifications, network status
+- [x] 07-03-PLAN.md — MessageItem enhancement with hover actions, status indicators, streaming animation
+- [x] 07-04-PLAN.md — ChatInterface integration connecting all components to store and connection manager
 
 ### Phase 8: Permission System
 **Goal**: Users see permission requests from Claude Code in real-time and can approve, reject, or switch permission modes — decisions flow back to the gateway
@@ -213,11 +213,11 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 4. Authentication & Security | 2/2 | Complete | 2026-02-12 |
 | 5. Frontend Scaffold & Connection Layer | 3/3 | Complete | 2026-02-12 |
 | 6. Streaming Renderer & Virtual Scroll | 3/3 | Complete | 2026-02-12 |
-| 7. Chat Interface | 0/4 | Not started | - |
+| 7. Chat Interface | 4/4 | Complete | 2026-02-12 |
 | 8. Permission System | 0/3 | Not started | - |
 | 9. Command Execution & Slash Commands | 0/4 | Not started | - |
 | 10. Session Management & Packaging | 0/5 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 6 completed)*
+*Last updated: 2026-02-12 (Phase 7 completed)*
