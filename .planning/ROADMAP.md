@@ -140,13 +140,13 @@ Plans:
   3. Code blocks display with syntax highlighting appropriate to the language
   4. Conversation clearly distinguishes user messages from AI replies with visual differentiation
   5. Code block syntax highlighting loads lazily — languages not in viewport don't trigger highlight computation
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 07-01: Message input component (text area, send button, keyboard shortcuts)
-- [ ] 07-02: Message bubble components — user message, AI message, system message
-- [ ] 07-03: Markdown rendering with react-markdown, code blocks with Shiki (lazy language loading)
-- [ ] 07-04: Conversation history assembly — message list wired to virtual scroll and stores
+- [ ] 07-01-PLAN.md — ChatInput component with auto-expand, resize, formatting toolbar, draft persistence
+- [ ] 07-02-PLAN.md — Stop generation mechanism with confirmation dialog, toast notifications, network status
+- [ ] 07-03-PLAN.md — MessageItem enhancement with hover actions, status indicators, streaming animation
+- [ ] 07-04-PLAN.md — ChatInterface integration connecting all components to store and connection manager
 
 ### Phase 8: Permission System
 **Goal**: Users see permission requests from Claude Code in real-time and can approve, reject, or switch permission modes — decisions flow back to the gateway
