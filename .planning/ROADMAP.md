@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Frontend Scaffold & Connection Layer** - Vite library mode, Zustand stores, WebSocket connection manager
 - [x] **Phase 6: Streaming Renderer & Virtual Scroll** - Incremental markdown rendering and virtualized message list
 - [ ] **Phase 7: Chat Interface** - Message input, conversation history, code highlighting
-- [ ] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
+- [x] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
 - [ ] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
 - [ ] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
 
@@ -159,10 +159,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 08-01-PLAN.md — Backend API and Store extension (SetPermissionMode REST API, permissionsSlice update)
-- [ ] 08-02-PLAN.md — PermissionRequestCard component and usePermissionDecision hook
-- [ ] 08-03-PLAN.md — PermissionModeSelector component and usePermissionMode hook with Radix UI dropdown
-- [ ] 08-04-PLAN.md — ChatInterface integration with footerSlot and Ctrl+P shortcut
+- [x] 08-01-PLAN.md — Backend API and Store extension (SetPermissionMode REST API, permissionsSlice update)
+- [x] 08-02-PLAN.md — PermissionRequestCard component and usePermissionDecision hook
+- [x] 08-03-PLAN.md — PermissionModeSelector component and usePermissionMode hook with Radix UI dropdown
+- [x] 08-04-PLAN.md — ChatInterface integration with footerSlot and Ctrl+P shortcut
 
 ### Phase 9: Command Execution & Slash Commands
 **Goal**: Users can execute shell commands in the session's working directory with live output, and discover/autocomplete Claude Code slash commands
@@ -215,10 +215,10 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 5. Frontend Scaffold & Connection Layer | 3/3 | Complete | 2026-02-12 |
 | 6. Streaming Renderer & Virtual Scroll | 3/3 | Complete | 2026-02-12 |
 | 7. Chat Interface | 4/4 | Complete | 2026-02-12 |
-| 8. Permission System | 0/4 | Ready to start | - |
+| 8. Permission System | 4/4 | Complete | 2026-02-13 |
 | 9. Command Execution & Slash Commands | 0/4 | Not started | - |
 | 10. Session Management & Packaging | 0/5 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 8 planned)*
+*Last updated: 2026-02-13 (Phase 8 complete)*
