@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 4 of 10 (Authentication & Security)
-Plan: 01 of 7 complete
+Plan: 02 of 7 complete
 Status: In progress
-Last activity: 2026-02-12 - Completed 04-01-PLAN.md (JWT Service with Key Management)
+Last activity: 2026-02-12 - Completed 04-02-PLAN.md (Authentication Integration)
 
-Progress: [██████████] 61%
+Progress: [██████████] 62%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 21
-- Average duration: 6.2 min
-- Total execution time: 2.16 hours
+- Total plans completed: 22
+- Average duration: 6.1 min
+- Total execution time: 2.31 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [██████████] 61%
 | 01    | 5     | 5        | 5     | 10.2 min |
 | 02    | 4     | 4        | 4     | 3.5 min  |
 | 03    | 7     | 7        | 7     | 4.4 min  |
-| 04    | 1     | 1        | 7     | 4 min    |
+| 04    | 2     | 2        | 7     | 6.5 min  |
 
 **Recent Trend:**
-- Last 3 plans: 03-07 (2 min), 04-01 (4 min)
-- Trend: JWT authentication foundation established
+- Last 3 plans: 04-01 (4 min), 04-02 (9 min)
+- Trend: Authentication system fully integrated with HTTP and WebSocket
 
 *Updated after each plan completion*
 
@@ -98,6 +98,11 @@ Recent decisions affecting current work:
 - [04-01]: Key rotation is manual only via API
 - [04-01]: 32-byte (256-bit) keys for HS256 algorithm
 - [04-01]: kid header in JWT for key rotation support
+- [04-02]: WebSocket token via query parameter ?token=xxx (browser limitation)
+- [04-02]: Shared rate limiter between HTTP and WebSocket for unified security
+- [04-02]: Auth routes bypass auth middleware (localhost check is sufficient)
+- [04-02]: RequiresAuth() based on bind address (127.0.0.1/::1/localhost = no auth)
+- [04-02]: Rate limit: 3 failures / 1 minute window, configurable lockout duration
 
 ### Pending Todos
 
@@ -110,6 +115,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 4 (Authentication & Security) - Plan 01 complete
+Current activity: Phase 4 (Authentication & Security) - Plan 02 complete
 Resume file: None
-Next plan: 04-02 (Phase 4: Authentication & Security - Token management API, HTTP auth middleware)
+Next plan: 04-03 (Phase 4: Authentication & Security)
