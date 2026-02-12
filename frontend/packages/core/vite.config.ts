@@ -26,7 +26,7 @@ export default defineConfig({
         },
       },
     },
-    outDir: '../../dist/core',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   test: {

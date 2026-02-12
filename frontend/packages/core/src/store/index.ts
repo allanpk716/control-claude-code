@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
+import { useShallow } from 'zustand/react/shallow'
 import type { ConnectionSlice } from './connectionSlice'
 import type { SessionSlice, SessionState } from './sessionSlice'
 import type { MessagesSlice, Message } from './messagesSlice'
@@ -62,51 +63,59 @@ export { wsMessageToStoreMessage, wsMessageToPermissionRequest }
  * Hook to get connection state
  */
 export function useConnection() {
-  return useStore((state) => ({
-    status: state.status,
-    reconnectAttempts: state.reconnectAttempts,
-    lastConnectedAt: state.lastConnectedAt,
-    error: state.error,
-    setStatus: state.setStatus,
-    setReconnectAttempts: state.setReconnectAttempts,
-  }))
+  return useStore(
+    useShallow((state) => ({
+      status: state.status,
+      reconnectAttempts: state.reconnectAttempts,
+      lastConnectedAt: state.lastConnectedAt,
+      error: state.error,
+      setStatus: state.setStatus,
+      setReconnectAttempts: state.setReconnectAttempts,
+    }))
+  )
 }
 
 /**
  * Hook to get current session
  */
 export function useSession() {
-  return useStore((state) => ({
-    currentSession: state.currentSession,
-    availableSessions: state.availableSessions,
-    setCurrentSession: state.setCurrentSession,
-    updateSessionState: state.updateSessionState,
-  }))
+  return useStore(
+    useShallow((state) => ({
+      currentSession: state.currentSession,
+      availableSessions: state.availableSessions,
+      setCurrentSession: state.setCurrentSession,
+      updateSessionState: state.updateSessionState,
+    }))
+  )
 }
 
 /**
  * Hook to get messages
  */
 export function useMessages() {
-  return useStore((state) => ({
-    items: state.items,
-    streamingMessageId: state.streamingMessageId,
-    addMessage: state.addMessage,
-    clearMessages: state.clearMessages,
-  }))
+  return useStore(
+    useShallow((state) => ({
+      items: state.items,
+      streamingMessageId: state.streamingMessageId,
+      addMessage: state.addMessage,
+      clearMessages: state.clearMessages,
+    }))
+  )
 }
 
 /**
  * Hook to get permissions state
  */
 export function usePermissions() {
-  return useStore((state) => ({
-    mode: state.mode,
-    pendingRequests: state.pendingRequests,
-    setMode: state.setMode,
-    addPermissionRequest: state.addPermissionRequest,
-    removePermissionRequest: state.removePermissionRequest,
-  }))
+  return useStore(
+    useShallow((state) => ({
+      mode: state.mode,
+      pendingRequests: state.pendingRequests,
+      setMode: state.setMode,
+      addPermissionRequest: state.addPermissionRequest,
+      removePermissionRequest: state.removePermissionRequest,
+    }))
+  )
 }
 
 /**
