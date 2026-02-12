@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Gateway Foundation** - Go project scaffold, cross-platform process manager, Claude Code CLI interaction
 - [x] **Phase 2: REST API & Persistence** - Session lifecycle endpoints and SQLite storage
-- [ ] **Phase 3: WebSocket Communication** - Bidirectional real-time channel with heartbeat, state machine, backpressure
+- [x] **Phase 3: WebSocket Communication** - Bidirectional real-time channel with heartbeat, state machine, backpressure
 - [ ] **Phase 4: Authentication & Security** - Token auth spanning REST and WebSocket, network binding config
 - [ ] **Phase 5: Frontend Scaffold & Connection Layer** - Vite library mode, Zustand stores, WebSocket connection manager
 - [ ] **Phase 6: Streaming Renderer & Virtual Scroll** - Incremental markdown rendering and virtualized message list
@@ -80,8 +80,8 @@ Plans:
 - [x] 03-03-PLAN.md — Upstream bridge (bridge events to WebSocket broadcast)
 - [x] 03-04-PLAN.md — Message queue for disconnection recovery and sync pacing
 - [x] 03-05-PLAN.md — Downstream bridge, heartbeat mechanism, client message handling
-- [ ] 03-06-PLAN.md — Connect MessageRouter to Hub with session callbacks (gap closure)
-- [ ] 03-07-PLAN.md — Apply sync pacing in handleSyncRequest (gap closure)
+- [x] 03-06-PLAN.md — Connect MessageRouter to Hub with session callbacks (gap closure)
+- [x] 03-07-PLAN.md — Apply sync pacing in handleSyncRequest (gap closure)
 
 Note: Command output streaming (WS-07) message type is defined but actual implementation is deferred to Phase 9.
 
@@ -209,7 +209,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Gateway Foundation | 5/5 | Complete | 2026-02-11 |
 | 2. REST API & Persistence | 4/4 | Complete | 2026-02-12 |
-| 3. WebSocket Communication | 5/7 | Gap closure | 2026-02-12 |
+| 3. WebSocket Communication | 7/7 | Complete | 2026-02-12 |
 | 4. Authentication & Security | 0/2 | Not started | - |
 | 5. Frontend Scaffold & Connection Layer | 0/3 | Not started | - |
 | 6. Streaming Renderer & Virtual Scroll | 0/3 | Not started | - |
