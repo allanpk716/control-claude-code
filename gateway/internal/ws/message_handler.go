@@ -213,6 +213,8 @@ func (r *MessageRouter) handleApproveRequest(payload json.RawMessage, clientID s
 
 // handleSyncRequest handles sync_request from clients for reconnection sync.
 // Returns queued messages after the specified lastMessageId with pacing.
+// Per CONTEXT.md: sync method is one-by-one, simulating real-time stream
+// (preserving original time intervals) for typewriter experience.
 func (r *MessageRouter) handleSyncRequest(payload json.RawMessage, clientID string) {
 	var syncPayload SyncRequestPayload
 	if err := json.Unmarshal(payload, &syncPayload); err != nil {
@@ -235,23 +237,19 @@ func (r *MessageRouter) handleSyncRequest(payload json.RawMessage, clientID stri
 		return
 	}
 
-	r.logger.Info("syncing messages",
+	r.logger.Info("syncing messages with pacing",
 		"clientId", clientID,
 		"messageCount", len(messages))
 
-	// Convert queued messages to WSMessage slice
-	wsMessages := make([]WSMessage, len(messages))
-	for i, msg := range messages {
-		var wsMsg WSMessage
-		if err := json.Unmarshal(msg.Data, &wsMsg); err != nil {
-			r.logger.Warn("failed to unmarshal queued message", "error", err, "messageId", msg.ID)
-			continue
+	// Send messages with pacing in a goroutine to preserve typewriter experience
+	// Each message is sent individually via hub.SendTo with proper delays (50-500ms)
+	go func() {
+		send := func(data []byte) {
+			r.hub.SendTo(clientID, data)
 		}
-		wsMessages[i] = wsMsg
-	}
-
-	// Send sync response with all messages
-	r.sendSyncResponse(clientID, wsMessages)
+		// done channel is nil (no early termination needed for sync)
+		SyncMessagesWithPacing(messages, send, nil)
+	}()
 }
 
 // handlePong handles pong messages from clients for application-level heartbeat.
