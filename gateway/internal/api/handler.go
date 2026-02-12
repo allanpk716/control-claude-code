@@ -8,12 +8,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/allanpk716/control-claude-code/gateway/internal/auth"
 	"github.com/allanpk716/control-claude-code/gateway/internal/protocol"
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/store"
 	"github.com/allanpk716/control-claude-code/gateway/internal/ws"
-	"github.com/google/uuid"
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 )
 
 // Handler handles HTTP requests for session management.
@@ -26,47 +27,61 @@ type Handler struct {
 
 // NewHandler creates a new Handler instance.
 // If logger is nil, slog.Default() is used.
-func NewHandler(sm *session.SessionManager, s *store.Store, logger *slog.Logger) *Handler {
+// jwtService, rateLimiter, and requireAuth are used for WebSocket authentication.
+func NewHandler(
+	sm *session.SessionManager,
+	s *store.Store,
+	jwtService *auth.JWTService,
+	rateLimiter *auth.AuthRateLimiter,
+	requireAuth bool,
+	logger *slog.Logger,
+) *Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
 	// Create WebSocket handler with a function to get session Hub
-	wsHandler := ws.NewHandler(func(sessionID string) *ws.Hub {
-		// Get or create Hub using the session manager
-		hub := sm.GetOrCreateWSHub(sessionID, func(sid string) session.WSHub {
-			// Factory function to create a new Hub
-			hub := ws.NewHub(sid, logger)
+	wsHandler := ws.NewHandler(
+		func(sessionID string) *ws.Hub {
+			// Get or create Hub using the session manager
+			hub := sm.GetOrCreateWSHub(sessionID, func(sid string) session.WSHub {
+				// Factory function to create a new Hub
+				hub := ws.NewHub(sid, logger)
 
-			// Create message router with callbacks to session manager
-			router := ws.NewMessageRouter(
-				sid,
-				hub,
-				logger,
-				func(sessionID string, message string) error {
-					return sm.SendMessage(sessionID, message)
-				},
-				func(sessionID string, toolUseID string, approved bool) error {
-					return sm.ApprovePermission(sessionID, toolUseID, approved)
-				},
-			)
+				// Create message router with callbacks to session manager
+				router := ws.NewMessageRouter(
+					sid,
+					hub,
+					logger,
+					func(sessionID string, message string) error {
+						return sm.SendMessage(sessionID, message)
+					},
+					func(sessionID string, toolUseID string, approved bool) error {
+						return sm.ApprovePermission(sessionID, toolUseID, approved)
+					},
+				)
 
-			// Connect the router to the hub
-			hub.SetMessageRouter(router)
+				// Connect the router to the hub
+				hub.SetMessageRouter(router)
 
-			return hub
-		})
+				return hub
+			})
 
-		if hub == nil {
+			if hub == nil {
+				return nil
+			}
+
+			// Type assertion to get the concrete *ws.Hub
+			if concreteHub, ok := hub.(*ws.Hub); ok {
+				return concreteHub
+			}
 			return nil
-		}
-
-		// Type assertion to get the concrete *ws.Hub
-		if concreteHub, ok := hub.(*ws.Hub); ok {
-			return concreteHub
-		}
-		return nil
-	}, logger)
+		},
+		jwtService,
+		rateLimiter,
+		requireAuth,
+		logger,
+	)
 
 	return &Handler{
 		manager:   sm,
@@ -143,12 +158,12 @@ type FileSystemEntry struct {
 
 // FileSystemInfo represents information about a file system path.
 type FileSystemInfo struct {
-	Path     string             `json:"path"`
-	Type     string             `json:"type"` // "file" or "directory"
-	Size     int64              `json:"size"`
-	Modified string             `json:"modified"` // RFC3339 timestamp
-	Exists   bool               `json:"exists"`
-	Children []FileSystemEntry  `json:"children,omitempty"` // For directories
+	Path     string            `json:"path"`
+	Type     string            `json:"type"` // "file" or "directory"
+	Size     int64             `json:"size"`
+	Modified string            `json:"modified"` // RFC3339 timestamp
+	Exists   bool              `json:"exists"`
+	Children []FileSystemEntry `json:"children,omitempty"` // For directories
 }
 
 // CreateSession handles POST /api/v1/sessions requests.
@@ -203,7 +218,6 @@ func (h *Handler) CreateSession(w http.ResponseWriter, r *http.Request) {
 	h.logger.InfoContext(ctx, "session created", "id", sessionID)
 	respondJSON(w, http.StatusCreated, toSessionResponse(*info))
 }
-
 
 // ListSessions handles GET /api/v1/sessions requests.
 func (h *Handler) ListSessions(w http.ResponseWriter, r *http.Request) {
