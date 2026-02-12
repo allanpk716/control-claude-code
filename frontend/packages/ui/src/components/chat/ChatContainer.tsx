@@ -12,6 +12,8 @@ export interface ChatContainerProps {
   className?: string
   /** Content to render below the message list (e.g., input) */
   inputSlot?: React.ReactNode
+  /** Content to render between message list and input (e.g., permission request) */
+  footerSlot?: React.ReactNode
   /** Callback when user scrolls to top (for loading more history) */
   onLoadMore?: () => void
 }
@@ -31,6 +33,7 @@ export function ChatContainer({
   streamingMessageId,
   className,
   inputSlot,
+  footerSlot,
   onLoadMore,
 }: ChatContainerProps) {
   return (
@@ -44,6 +47,13 @@ export function ChatContainer({
         streamingMessageId={streamingMessageId}
         onLoadMore={onLoadMore}
       />
+
+      {/* Footer slot (permission request card) */}
+      {footerSlot && (
+        <div className="flex-shrink-0 border-t border-gray-200 dark:border-gray-700 max-h-[300px] overflow-auto">
+          {footerSlot}
+        </div>
+      )}
 
       {/* Input slot (message input) */}
       {inputSlot && (
