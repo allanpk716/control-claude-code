@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 
 ## Current Position
 
-Phase: 4 of 10 (Authentication & Security) - Complete
-Plan: 02 of 2 complete
-Status: Phase complete
-Last activity: 2026-02-12 - Phase 4 verified and complete
+Phase: 5 of 10 (Frontend Scaffold & Connection Layer) - In progress
+Plan: 01 of 2 complete
+Status: In progress
+Last activity: 2026-02-12 - Completed 05-01-PLAN.md
 
-Progress: [██████████] 70%
+Progress: [██████████░░] 73%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 22
+- Total plans completed: 23
 - Average duration: 6.1 min
-- Total execution time: 2.31 hours
+- Total execution time: 2.43 hours
 
 **By Phase:**
 
@@ -31,10 +31,11 @@ Progress: [██████████] 70%
 | 02    | 4     | 4        | 4     | 3.5 min  |
 | 03    | 7     | 7        | 7     | 4.4 min  |
 | 04    | 2     | 2        | 2     | 6.5 min  |
+| 05    | 1     | 1        | 2     | 7.0 min  |
 
 **Recent Trend:**
-- Last 2 plans: 04-01 (4 min), 04-02 (9 min)
-- Trend: Authentication system complete, all endpoints protected
+- Last 2 plans: 04-02 (9 min), 05-01 (7 min)
+- Trend: Frontend scaffold complete, ready for connection manager
 
 *Updated after each plan completion*
 
@@ -103,6 +104,11 @@ Recent decisions affecting current work:
 - [04-02]: Auth routes bypass auth middleware (localhost check is sufficient)
 - [04-02]: RequiresAuth() based on bind address (127.0.0.1/::1/localhost = no auth)
 - [04-02]: Rate limit: 3 failures / 1 minute window, configurable lockout duration
+- [05-01]: npm workspaces for monorepo (Node.js built-in, no extra tooling)
+- [05-01]: Strictest TypeScript configuration (noUncheckedIndexedAccess, exactOptionalPropertyTypes)
+- [05-01]: All 13 WebSocket message types defined with camelCase matching backend JSON
+- [05-01]: Vite proxy configuration for /api and /ws to avoid CORS
+- [05-01]: Zustand for state management (planned in 05-02)
 
 ### Pending Todos
 
@@ -115,6 +121,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 4 (Authentication & Security) - Complete
+Current activity: Phase 5 (Frontend Scaffold & Connection Layer) - 05-01 complete
 Resume file: None
-Next plan: 05-01 (Phase 5: Frontend Scaffold & Connection Layer)
+Next plan: 05-02 (WebSocket connection manager and Zustand store)
