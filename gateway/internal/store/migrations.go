@@ -24,5 +24,20 @@ CREATE TABLE IF NOT EXISTS preferences (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_sdk ON sessions(sdk_session_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions(created_at);
+
+-- JWT key storage tables
+CREATE TABLE IF NOT EXISTS jwt_keys (
+  id TEXT PRIMARY KEY,
+  key BLOB NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS jwt_config (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+INSERT OR IGNORE INTO jwt_config (key, value) VALUES ('current_key_id', '');
 `
 )

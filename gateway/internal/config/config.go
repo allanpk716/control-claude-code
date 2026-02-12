@@ -13,6 +13,7 @@ type Config struct {
 	Process ProcessConfig `yaml:"process"`
 	Store   StoreConfig   `yaml:"store"`
 	Log     LogConfig     `yaml:"log"`
+	Auth    AuthConfig    `yaml:"auth"`
 }
 
 // ServerConfig holds the HTTP server configuration.
@@ -43,6 +44,11 @@ type LogConfig struct {
 	Dir   string `yaml:"dir"`
 }
 
+// AuthConfig holds the authentication configuration.
+type AuthConfig struct {
+	LockoutDuration int `yaml:"lockout_duration_minutes"` // Lockout duration in minutes
+}
+
 // BindAddr returns the formatted bind address (host:port).
 func (c *Config) BindAddr() string {
 	return fmt.Sprintf("%s:%d", c.Server.Host, c.Server.Port)
@@ -70,6 +76,9 @@ func DefaultConfig() *Config {
 		Log: LogConfig{
 			Level: "info",
 			Dir:   "./logs",
+		},
+		Auth: AuthConfig{
+			LockoutDuration: 30,
 		},
 	}
 }
