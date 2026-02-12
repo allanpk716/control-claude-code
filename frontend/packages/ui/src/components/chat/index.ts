@@ -5,3 +5,6 @@ export { CollapsibleMessage, type CollapsibleMessageProps } from './CollapsibleM
 export { ScrollToBottom, type ScrollToBottomProps } from './ScrollToBottom'
 export { ChatInput, type ChatInputProps } from './ChatInput'
 export { FormatToolbar, type FormatToolbarProps } from './FormatToolbar'
+export { MessageActions, type MessageActionsProps } from './MessageActions'
+export { MessageStatus, type MessageStatusProps, type MessageSendStatus } from './MessageStatus'
+export { TypingIndicator } from './TypingIndicator'
