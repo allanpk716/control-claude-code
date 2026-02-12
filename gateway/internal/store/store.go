@@ -303,3 +303,9 @@ func (s *Store) GetPreference(key string) (string, error) {
 func (s *Store) Close() error {
 	return s.db.Close()
 }
+
+// DB returns the underlying database connection.
+// This is needed for JWT key storage which shares the same database.
+func (s *Store) DB() *sql.DB {
+	return s.db
+}

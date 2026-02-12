@@ -13,10 +13,12 @@ import (
 	"time"
 
 	"github.com/allanpk716/control-claude-code/gateway/internal/api"
+	"github.com/allanpk716/control-claude-code/gateway/internal/auth"
 	"github.com/allanpk716/control-claude-code/gateway/internal/config"
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/startup"
 	"github.com/allanpk716/control-claude-code/gateway/internal/store"
+	"github.com/go-chi/chi/v5"
 )
 
 const (
@@ -78,6 +80,33 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Initialize key store for JWT
+	keyStore := auth.NewSQLiteKeyStore(st.DB())
+
+	// Initialize key manager
+	keyManager, err := auth.NewKeyManager(keyStore)
+	if err != nil {
+		slog.Error("Failed to initialize key manager", "error", err)
+		os.Exit(1)
+	}
+
+	// Initialize JWT service
+	jwtService := auth.NewJWTService(keyManager, "claude-code-gateway")
+
+	// Check if authentication is required based on bind address
+	authRequirement := auth.NewAuthRequirement(cfg.BindAddr())
+	requireAuth := authRequirement.RequiresAuth()
+
+	// Initialize rate limiter
+	lockDuration := time.Duration(cfg.Auth.LockoutDuration) * time.Minute
+	rateLimiter := auth.NewAuthRateLimiter(3, time.Minute, lockDuration)
+	rateLimiter.StartCleanup(5 * time.Minute)
+
+	slog.Info("Authentication configured",
+		"requireAuth", requireAuth,
+		"bindAddr", cfg.BindAddr(),
+		"lockoutDuration", cfg.Auth.LockoutDuration)
+
 	// Determine bridge path
 	bridgePath, bridgeMode := determineBridgePath()
 
@@ -96,12 +125,22 @@ func main() {
 			"count", restoredCount)
 	}
 
-	// Create API handler
-	handler := api.NewHandler(manager, st, slog.Default())
+	// Create API handler with auth dependencies
+	handler := api.NewHandler(manager, st, jwtService, rateLimiter, requireAuth, slog.Default())
 
-	// Create router and register routes
-	r := api.NewRouter()
+	// Create auth handler for token management
+	authHandler := api.NewAuthHandler(jwtService, keyManager, slog.Default())
+
+	// Create router with authentication middleware
+	r := api.NewAuthenticatedRouter(jwtService, rateLimiter, requireAuth, slog.Default())
+
+	// Register session and file system routes (protected by auth middleware if requireAuth)
 	handler.RegisterRoutes(r)
+
+	// Register auth routes (NOT protected by auth middleware - they have their own localhost check)
+	r.Route("/api/v1", func(r chi.Router) {
+		authHandler.RegisterRoutes(r)
+	})
 
 	// Create HTTP server
 	server := &http.Server{
@@ -120,7 +159,7 @@ func main() {
 	}()
 
 	// Print startup summary
-	printStartupSummary(cfg, checks, bridgeMode)
+	printStartupSummary(cfg, checks, bridgeMode, requireAuth)
 
 	slog.Info("Gateway ready",
 		"sessions", manager.SessionCount(),
@@ -143,6 +182,9 @@ func main() {
 	if err := server.Shutdown(shutdownCtx); err != nil {
 		slog.Warn("HTTP server shutdown returned error", "error", err)
 	}
+
+	// Stop rate limiter cleanup goroutine
+	rateLimiter.StopCleanup()
 
 	// Shutdown session manager
 	if err := manager.Shutdown(); err != nil {
@@ -176,7 +218,7 @@ func determineBridgePath() (string, string) {
 	return absPath, "production"
 }
 
-func printStartupSummary(cfg *config.Config, checks *startup.CheckResult, bridgeMode string) {
+func printStartupSummary(cfg *config.Config, checks *startup.CheckResult, bridgeMode string, requireAuth bool) {
 	fmt.Println()
 	fmt.Println("=== Claude Code Gateway ===")
 	fmt.Printf("Version: %s\n", gatewayVersion)
@@ -192,6 +234,17 @@ func printStartupSummary(cfg *config.Config, checks *startup.CheckResult, bridge
 	fmt.Printf("  Log Level: %s\n", cfg.Log.Level)
 	fmt.Printf("  Log Directory: %s\n", cfg.Log.Dir)
 	fmt.Printf("  Bridge Mode: %s\n", bridgeMode)
+	fmt.Println()
+	fmt.Println("Authentication:")
+	if requireAuth {
+		fmt.Printf("  Auth Required: yes\n")
+		fmt.Printf("  Token Generation: localhost only\n")
+	} else {
+		fmt.Printf("  Auth Required: no (localhost binding)\n")
+		fmt.Printf("  Token Generation: localhost only\n")
+	}
+	fmt.Printf("  Rate Limit: 3 failures / 1 minute\n")
+	fmt.Printf("  Lockout Duration: %d minutes\n", cfg.Auth.LockoutDuration)
 	fmt.Println()
 	fmt.Println("Environment Checks:")
 	if checks.NodeOK {
