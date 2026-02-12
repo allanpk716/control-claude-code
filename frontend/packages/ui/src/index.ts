@@ -20,6 +20,12 @@ export {
   type ScrollToBottomProps,
 } from './components/chat'
 
+// Toolbar components
+export {
+  PermissionModeSelector,
+  type PermissionModeSelectorProps,
+} from './components/toolbar'
+
 // Hooks
 export { useAutoScroll, type UseAutoScrollOptions, type AutoScrollState } from './hooks'
 
