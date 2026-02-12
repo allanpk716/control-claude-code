@@ -123,12 +123,12 @@ Plans:
   1. During AI streaming, only the new content chunk is parsed and appended — previously rendered markdown is untouched
   2. A conversation with 500+ messages scrolls at 60fps with no visible jank
   3. Scrolling to the bottom during active streaming keeps up with new content without fighting the user
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 06-01: Incremental streaming renderer — append-only markdown parsing, frozen block architecture
-- [ ] 06-02: Virtual scroll container with @tanstack/react-virtual, dynamic row height measurement
-- [ ] 06-03: Auto-scroll behavior — stick-to-bottom during streaming, disengage on user scroll-up
+- [ ] 06-01-PLAN.md — Streaming markdown renderer with Streamdown, Shiki syntax highlighting, copy button
+- [ ] 06-02-PLAN.md — Virtualized message list with React Virtuoso, collapsible long messages
+- [ ] 06-03-PLAN.md — Auto-scroll behavior with use-stick-to-bottom, scroll-to-bottom button, store integration
 
 ### Phase 7: Chat Interface
 **Goal**: Users can have a full conversation with Claude Code through the web — send messages, see streaming replies with formatted markdown and highlighted code
@@ -212,7 +212,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 3. WebSocket Communication | 7/7 | Complete | 2026-02-12 |
 | 4. Authentication & Security | 2/2 | Complete | 2026-02-12 |
 | 5. Frontend Scaffold & Connection Layer | 3/3 | Complete | 2026-02-12 |
-| 6. Streaming Renderer & Virtual Scroll | 0/3 | Not started | - |
+| 6. Streaming Renderer & Virtual Scroll | 0/3 | Ready | - |
 | 7. Chat Interface | 0/4 | Not started | - |
 | 8. Permission System | 0/3 | Not started | - |
 | 9. Command Execution & Slash Commands | 0/4 | Not started | - |
