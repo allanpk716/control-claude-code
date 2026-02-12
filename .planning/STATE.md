@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 
 ## Current Position
 
-Phase: 5 of 10 (Frontend Scaffold & Connection Layer) - Complete
-Plan: 03 of 3 complete
-Status: Phase verified and complete
-Last activity: 2026-02-12 - Phase 5 verified and complete
+Phase: 6 of 10 (Streaming Renderer & Virtual Scroll) - In Progress
+Plan: 01 of 3 complete
+Status: Plan 06-01 complete
+Last activity: 2026-02-12 - Completed 06-01-PLAN.md
 
-Progress: [███████████░] 77%
+Progress: [████████████░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 25
-- Average duration: 6.2 min
-- Total execution time: 2.6 hours
+- Total plans completed: 26
+- Average duration: 6.1 min
+- Total execution time: 2.7 hours
 
 **By Phase:**
 
@@ -32,10 +32,11 @@ Progress: [███████████░] 77%
 | 03    | 7     | 7        | 7     | 4.4 min  |
 | 04    | 2     | 2        | 2     | 6.5 min  |
 | 05    | 3     | 3        | 3     | 8.3 min  |
+| 06    | 1     | 1        | 3     | 4.4 min  |
 
 **Recent Trend:**
-- Last 3 plans: 05-01 (7 min), 05-02 (6 min), 05-03 (12 min)
-- Trend: Phase 5 complete, ready for Phase 6
+- Last 3 plans: 05-03 (12 min), 06-01 (4 min)
+- Trend: Phase 6 in progress, streaming renderer foundation complete
 
 *Updated after each plan completion*
 
@@ -118,6 +119,11 @@ Recent decisions affecting current work:
 - [05-03]: Unified reset function overrides individual slice resets
 - [05-03]: Devtools enabled only in development mode via import.meta.env.DEV
 - [05-03]: Store-to-manager connection via event subscription
+- [06-01]: react-markdown over streamdown per CONTEXT.md LOCKED decision
+- [06-01]: MathJax via better-react-mathjax for complex LaTeX support (not KaTeX)
+- [06-01]: Shiki dual-theme with github-light/github-dark via CSS variables
+- [06-01]: Block-level memoization using paragraph boundary split
+- [06-01]: remarkMath for math syntax parsing, MathJax for rendering
 
 ### Pending Todos
 
@@ -130,6 +136,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 5 (Frontend Scaffold & Connection Layer) - Complete
+Current activity: Phase 6 (Streaming Renderer & Virtual Scroll) - Plan 01 complete
 Resume file: None
-Next plan: Phase 6 (Streaming Renderer & Virtual Scroll)
+Next plan: 06-02-PLAN.md (Message Streaming State Management)
