@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@control-claude-code/core": ["packages/core/src"],
+      "@control-claude-code/core/*": ["packages/core/src/*"],
+      "@control-claude-code/ui": ["packages/ui/src"],
+      "@control-claude-code/ui/*": ["packages/ui/src/*"]
+    },
+    "noEmit": true
+  },
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/ui" }
+  ],
+  "include": [],
+  "exclude": ["node_modules", "dist", "packages/*/node_modules", "packages/*/dist"]
+}
