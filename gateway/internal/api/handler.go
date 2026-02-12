@@ -350,6 +350,11 @@ type ApprovePermissionRequest struct {
 	Approved  bool   `json:"approved"`
 }
 
+// SetPermissionModeRequest represents the request body for setting permission mode.
+type SetPermissionModeRequest struct {
+	Mode string `json:"mode"`
+}
+
 // ApprovePermission handles POST /api/v1/sessions/{id}/approve requests.
 func (h *Handler) ApprovePermission(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -445,6 +450,66 @@ func (h *Handler) AbortSession(w http.ResponseWriter, r *http.Request) {
 
 	h.logger.InfoContext(ctx, "session aborted", "id", sessionID)
 	respondJSON(w, http.StatusOK, map[string]string{"status": "aborted"})
+}
+
+// SetPermissionMode handles PUT /api/v1/sessions/{id}/permission-mode requests.
+func (h *Handler) SetPermissionMode(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract session ID from URL
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	// Decode JSON body
+	var req SetPermissionModeRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		h.logger.WarnContext(ctx, "failed to decode request", "error", err)
+		respondError(w, http.StatusBadRequest, "INVALID_JSON", "Invalid JSON in request body")
+		return
+	}
+
+	// Validate mode - use protocol.PermissionMode values
+	validModes := map[string]bool{
+		"default":           true,
+		"acceptEdits":       true,
+		"bypassPermissions": true,
+		"plan":              true,
+	}
+	if !validModes[req.Mode] {
+		respondError(w, http.StatusBadRequest, "INVALID_MODE", "Invalid permission mode. Valid modes: default, acceptEdits, bypassPermissions, plan")
+		return
+	}
+
+	// Update mode via manager
+	err := h.manager.SetPermissionMode(sessionID, protocol.PermissionMode(req.Mode))
+	if err != nil {
+		errMsg := err.Error()
+		if strings.Contains(errMsg, "not found") {
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+		if strings.Contains(errMsg, "cannot set permission mode in state") {
+			respondError(w, http.StatusConflict, "SESSION_NOT_RUNNING", errMsg)
+			return
+		}
+		h.logger.ErrorContext(ctx, "failed to set permission mode", "error", err)
+		respondError(w, http.StatusInternalServerError, "MODE_SET_FAILED", errMsg)
+		return
+	}
+
+	// Persist to store
+	cfg, err := h.store.GetSession(sessionID)
+	if err == nil {
+		cfg.PermissionMode = protocol.PermissionMode(req.Mode)
+		h.store.SaveSession(sessionID, *cfg)
+	}
+
+	h.logger.InfoContext(ctx, "permission mode set", "id", sessionID, "mode", req.Mode)
+	respondJSON(w, http.StatusOK, map[string]string{"mode": req.Mode})
 }
 
 // QueryFileSystem handles GET /api/v1/fs/* requests.
@@ -548,6 +613,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 				r.Delete("/", h.DeleteSession)
 				r.Post("/approve", h.ApprovePermission)
 				r.Post("/abort", h.AbortSession)
+				r.Put("/permission-mode", h.SetPermissionMode)
 				// WebSocket endpoint
 				r.Get("/ws", h.wsHandler.HandleWebSocket)
 			})

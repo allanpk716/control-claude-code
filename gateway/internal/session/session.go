@@ -275,6 +275,33 @@ func (s *Session) Abort() error {
 	return nil
 }
 
+// SetPermissionMode sets the permission mode for the session.
+// It updates both the session config and sends the command to the bridge.
+func (s *Session) SetPermissionMode(mode protocol.PermissionMode) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	currentState := s.stateMachine.Current()
+	if currentState != StateRunning && currentState != StateIdle {
+		return fmt.Errorf("cannot set permission mode in state %s", currentState)
+	}
+
+	// Send set_permission_mode command to bridge
+	setModeCmd := protocol.SetPermissionModeCmd{
+		SessionID: s.id,
+		Mode:      mode,
+	}
+	if err := s.bridge.SendSetPermissionMode(setModeCmd); err != nil {
+		return fmt.Errorf("failed to set permission mode: %w", err)
+	}
+
+	// Update local config
+	s.config.PermissionMode = mode
+
+	s.logger.Info("permission mode set", "mode", mode)
+	return nil
+}
+
 // Info returns a read-only snapshot of the session state.
 func (s *Session) Info() SessionInfo {
 	s.mu.RLock()

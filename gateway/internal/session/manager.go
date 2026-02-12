@@ -329,6 +329,23 @@ func (m *SessionManager) Abort(sessionID string) error {
 	return nil
 }
 
+// SetPermissionMode sets the permission mode for a session.
+func (m *SessionManager) SetPermissionMode(sessionID string, mode protocol.PermissionMode) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	if err := sess.SetPermissionMode(mode); err != nil {
+		return fmt.Errorf("failed to set permission mode: %w", err)
+	}
+
+	return nil
+}
+
 // Subscribe adds an event subscriber for a session.
 func (m *SessionManager) Subscribe(sessionID string, fn func(json.RawMessage)) error {
 	m.mu.RLock()
