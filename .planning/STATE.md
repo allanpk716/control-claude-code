@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 8 — Permission System (In Progress)
+**Current focus:** Phase 8 — Permission System (Complete)
 
 ## Current Position
 
-Phase: 8 of 10 (Permission System) - In Progress
-Plan: 3 of 4 complete
-Status: In progress
-Last activity: 2026-02-12 - Completed 08-03-PLAN.md (Permission Mode Selector)
+Phase: 8 of 10 (Permission System) - Complete
+Plan: 4 of 4 complete
+Status: Phase complete
+Last activity: 2026-02-12 - Completed 08-04-PLAN.md (Toolbar Integration)
 
-Progress: [█████████████████░] 85%
+Progress: [██████████████████] 90%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 35
-- Average duration: 5.5 min
-- Total execution time: 3.2 hours
+- Total plans completed: 36
+- Average duration: 5.4 min
+- Total execution time: 3.3 hours
 
 **By Phase:**
 
@@ -34,11 +34,11 @@ Progress: [█████████████████░] 85%
 | 05    | 3     | 3        | 3     | 8.3 min  |
 | 06    | 3     | 3        | 3     | 4.0 min  |
 | 07    | 4     | 4        | 4     | 5.3 min  |
-| 08    | 3     | 3        | 4     | 4.3 min  |
+| 08    | 4     | 4        | 4     | 4.0 min  |
 
 **Recent Trend:**
-- Last 4 plans: 08-01 (6 min), 08-02 (3 min), 08-03 (4 min)
-- Trend: Permission System phase progressing with UI components
+- Last 4 plans: 08-01 (6 min), 08-02 (3 min), 08-03 (4 min), 08-04 (3 min)
+- Trend: Permission System phase completed with all UI components integrated
 
 *Updated after each plan completion*
 
@@ -79,6 +79,8 @@ Recent decisions affecting current work:
 - [08-02]: Risk level badges: Low (green), Medium (yellow), High (red)
 - [08-03]: Radix UI DropdownMenu with RadioGroup for permission mode selector
 - [08-03]: REST API persistence for mode changes (PUT /api/v1/sessions/{id}/permission-mode)
+- [08-04]: footerSlot pattern for content between message list and input (max-h-[300px])
+- [08-04]: Ctrl+P keyboard shortcut triggers permission mode selector dropdown
 
 ### Pending Todos
 
@@ -91,6 +93,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-12
-Current activity: Phase 8 (Permission System) - In Progress
+Current activity: Phase 8 (Permission System) - Complete
 Resume file: None
-Next plan: 08-04 - Toolbar Integration
+Next plan: 09-01 - Phase 9 planning
