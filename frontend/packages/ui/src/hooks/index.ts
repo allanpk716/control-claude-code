@@ -1,3 +1,5 @@
 export { useAutoScroll, type UseAutoScrollOptions, type AutoScrollState } from './useAutoScroll'
 export { useDraft } from './useDraft'
 export { useStopGeneration } from './useStopGeneration'
+export { usePermissionDecision } from './usePermissionDecision'
+export type { UsePermissionDecisionReturn } from './usePermissionDecision'
