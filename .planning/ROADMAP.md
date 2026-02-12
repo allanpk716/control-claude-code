@@ -72,13 +72,18 @@ Plans:
   3. Process state changes, permission requests, and command output push to the client without polling
   4. If the network silently drops, both sides detect it within the heartbeat interval
   5. Client that disconnects and reconnects picks up the session without losing context
-**Plans:** 4 plans
+**Plans:** 7 plans (5 core + 2 gap closure)
 
 Plans:
-- [ ] 03-01-PLAN.md — WebSocket message protocol and client readPump/writePump pattern
-- [ ] 03-02-PLAN.md — Per-Session Hub and WebSocket HTTP upgrade handler
-- [ ] 03-03-PLAN.md — Upstream bridge (bridge events to WebSocket broadcast)
-- [ ] 03-04-PLAN.md — Downstream bridge, heartbeat mechanism, message queue for reconnection
+- [x] 03-01-PLAN.md — WebSocket message protocol and client readPump/writePump pattern
+- [x] 03-02-PLAN.md — Per-Session Hub and WebSocket HTTP upgrade handler
+- [x] 03-03-PLAN.md — Upstream bridge (bridge events to WebSocket broadcast)
+- [x] 03-04-PLAN.md — Message queue for disconnection recovery and sync pacing
+- [x] 03-05-PLAN.md — Downstream bridge, heartbeat mechanism, client message handling
+- [ ] 03-06-PLAN.md — Connect MessageRouter to Hub with session callbacks (gap closure)
+- [ ] 03-07-PLAN.md — Apply sync pacing in handleSyncRequest (gap closure)
+
+Note: Command output streaming (WS-07) message type is defined but actual implementation is deferred to Phase 9.
 
 ### Phase 4: Authentication & Security
 **Goal**: All gateway endpoints are protected by token authentication, with configurable network binding for LAN access
@@ -204,7 +209,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Gateway Foundation | 5/5 | Complete | 2026-02-11 |
 | 2. REST API & Persistence | 4/4 | Complete | 2026-02-12 |
-| 3. WebSocket Communication | 0/4 | Not started | - |
+| 3. WebSocket Communication | 5/7 | Gap closure | 2026-02-12 |
 | 4. Authentication & Security | 0/2 | Not started | - |
 | 5. Frontend Scaffold & Connection Layer | 0/3 | Not started | - |
 | 6. Streaming Renderer & Virtual Scroll | 0/3 | Not started | - |
@@ -215,4 +220,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 2 complete)*
+*Last updated: 2026-02-12 (Phase 3 gap closure plans created)*
