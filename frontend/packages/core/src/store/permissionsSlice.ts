@@ -1,7 +1,13 @@
 import type { StateCreator } from 'zustand'
 import type { PermissionRequestPayload, WSMessage } from '../types/messages'
 
-export type PermissionMode = 'ask' | 'auto-approve' | 'read-only'
+/**
+ * Permission mode determines how Claude Code handles tool permission requests.
+ * - 'ask': Prompt user for every permission request
+ * - 'auto-approve': Automatically approve all requests (not recommended)
+ * - 'bypassPermissions': Skip permission prompts entirely, SDK auto-approves
+ */
+export type PermissionMode = 'ask' | 'auto-approve' | 'bypassPermissions'
 
 export interface PermissionRequest {
   toolUseId: string
@@ -17,6 +23,7 @@ export interface PermissionsStateData {
 
 export interface PermissionsActions {
   setMode: (mode: PermissionMode) => void
+  setModeWithSync: (mode: PermissionMode) => Promise<void>
   addPermissionRequest: (request: PermissionRequest) => void
   removePermissionRequest: (toolUseId: string) => void
   clearPendingRequests: () => void
@@ -26,7 +33,7 @@ export interface PermissionsActions {
 export type PermissionsSlice = PermissionsStateData & PermissionsActions
 
 export const initialPermissionsState: PermissionsStateData = {
-  mode: 'ask',
+  mode: 'bypassPermissions',  // Changed from 'ask' per CONTEXT.md decision
   pendingRequests: [],
 }
 
@@ -43,6 +50,15 @@ export const createPermissionsSlice: StateCreator<
       ...state,
       mode,
     })),
+
+  setModeWithSync: async (mode) => {
+    // Update local state immediately
+    set((state) => ({
+      ...state,
+      mode,
+    }))
+    // Note: Remote sync will be implemented in Plan 08-03 via usePermissionMode hook
+  },
 
   addPermissionRequest: (request) =>
     set((state) => ({
