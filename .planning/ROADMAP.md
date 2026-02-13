@@ -18,9 +18,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Authentication & Security** - Token auth spanning REST and WebSocket, network binding config
 - [x] **Phase 5: Frontend Scaffold & Connection Layer** - Vite library mode, Zustand stores, WebSocket connection manager
 - [x] **Phase 6: Streaming Renderer & Virtual Scroll** - Incremental markdown rendering and virtualized message list
-- [ ] **Phase 7: Chat Interface** - Message input, conversation history, code highlighting
+- [x] **Phase 7: Chat Interface** - Message input, conversation history, code highlighting
 - [x] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
-- [ ] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
+- [x] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
 - [ ] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
 
 ## Phase Details
@@ -174,13 +174,15 @@ Plans:
   3. Typing "/" in the input shows a list of available Claude Code slash commands
   4. Selecting a slash command from the autocomplete list inserts it into the input
   5. Slash command list is fetched from the gateway and reflects what Claude Code actually supports
-**Plans:** 4 plans
+**Plans:** 6 plans (4 core + 2 gap closure)
 
 Plans:
-- [ ] 09-01-PLAN.md — Command output component with ANSI formatting and real-time display
-- [ ] 09-02-PLAN.md — Commands state slice, MessageItem extension, command history hook
-- [ ] 09-03-PLAN.md — Gateway slash-commands API and useSlashCommands hook
-- [ ] 09-04-PLAN.md — SlashCommandMenu component with fuzzy matching and ChatInput integration
+- [x] 09-01-PLAN.md — Command output component with ANSI formatting and real-time display
+- [x] 09-02-PLAN.md — Commands state slice, MessageItem extension, command history hook
+- [x] 09-03-PLAN.md — Gateway slash-commands API and useSlashCommands hook
+- [x] 09-04-PLAN.md — SlashCommandMenu component with fuzzy matching and ChatInput integration
+- [x] 09-05-PLAN.md — Shell command execution with cmd.exe on Windows (gap closure)
+- [x] 09-06-PLAN.md — Command output in message list (gap closure)
 
 ### Phase 10: Session Management & Packaging
 **Goal**: Users can manage multiple sessions through the UI, and the entire component library is packaged as UMD/ESM with isolated styles ready for third-party integration
@@ -216,9 +218,9 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 6. Streaming Renderer & Virtual Scroll | 3/3 | Complete | 2026-02-12 |
 | 7. Chat Interface | 4/4 | Complete | 2026-02-12 |
 | 8. Permission System | 4/4 | Complete | 2026-02-13 |
-| 9. Command Execution & Slash Commands | 0/4 | Not started | - |
+| 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
 | 10. Session Management & Packaging | 0/5 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-13 (Phase 8 complete)*
+*Last updated: 2026-02-13 (Phase 9 complete)*

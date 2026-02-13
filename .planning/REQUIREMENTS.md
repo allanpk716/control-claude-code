@@ -20,7 +20,7 @@
 - [x] **API-02**: 查询会话列表及状态接口
 - [x] **API-03**: 终止会话接口
 - [x] **API-04**: 权限决策接口（批准/拒绝）
-- [ ] **API-05**: 获取 Claude Code 可用斜杠命令列表接口
+- [x] **API-05**: 获取 Claude Code 可用斜杠命令列表接口
 - [x] **API-06**: 文件系统查询接口（目录结构、文件内容）— 预留，V1 实现基础版本供网关内部使用
 
 ### WebSocket 通信
@@ -48,11 +48,11 @@
 
 ### 消息交互组件
 
-- [ ] **CHAT-01**: 消息输入框组件，支持发送文本消息
+- [x] **CHAT-01**: 消息输入框组件，支持发送文本消息
 - [x] **CHAT-02**: AI 回复流式渲染（打字机效果）
-- [ ] **CHAT-03**: Markdown 渲染（react-markdown）
-- [ ] **CHAT-04**: 代码块语法高亮（Shiki，懒加载语言包）
-- [ ] **CHAT-05**: 对话历史展示，区分用户消息和 AI 回复
+- [x] **CHAT-03**: Markdown 渲染（react-markdown）
+- [x] **CHAT-04**: 代码块语法高亮（Shiki，懒加载语言包）
+- [x] **CHAT-05**: 对话历史展示，区分用户消息和 AI 回复
 - [x] **CHAT-06**: 虚拟滚动渲染（React Virtuoso），几百条消息不卡顿
 - [x] **CHAT-07**: 增量流式渲染，避免 Markdown 重解析风暴
 
@@ -64,11 +64,11 @@
 
 ### 命令执行组件
 
-- [ ] **CMD-01**: 命令输入组件，支持在 Claude Code 工作环境中执行 Shell 命令
-- [ ] **CMD-02**: 命令输出实时流式展示
-- [ ] **CMD-03**: 查看运行中的命令并可手动终止
-- [ ] **CMD-04**: 斜杠命令列表展示（获取 Claude Code 自定义命令和 /plugin 等内部命令）
-- [ ] **CMD-05**: 斜杠命令输入补全（输入 / 时弹出可用命令列表）
+- [x] **CMD-01**: 命令输入组件，支持在 Claude Code 工作环境中执行 Shell 命令
+- [x] **CMD-02**: 命令输出实时流式展示
+- [x] **CMD-03**: 查看运行中的命令并可手动终止
+- [x] **CMD-04**: 斜杠命令列表展示（获取 Claude Code 自定义命令和 /plugin 等内部命令）
+- [x] **CMD-05**: 斜杠命令输入补全（输入 / 时弹出可用命令列表）
 
 ### 会话管理组件
 
@@ -130,41 +130,41 @@
 | GW-04 | Phase 1 | Complete |
 | GW-05 | Phase 1 | Complete |
 | GW-06 | Phase 1 | Complete |
-| API-01 | Phase 2 | Pending |
-| API-02 | Phase 2 | Pending |
-| API-03 | Phase 2 | Pending |
-| API-04 | Phase 2 | Pending |
-| API-05 | Phase 9 | Pending |
-| API-06 | Phase 2 | Pending |
-| WS-01 | Phase 3 | Pending |
-| WS-02 | Phase 3 | Pending |
-| WS-03 | Phase 3 | Pending |
-| WS-04 | Phase 3 | Pending |
-| WS-05 | Phase 3 | Pending |
-| WS-06 | Phase 3 | Pending |
-| WS-07 | Phase 3 | Pending |
-| WS-08 | Phase 3 | Pending |
-| WS-09 | Phase 3 | Pending |
+| API-01 | Phase 2 | Complete |
+| API-02 | Phase 2 | Complete |
+| API-03 | Phase 2 | Complete |
+| API-04 | Phase 2 | Complete |
+| API-05 | Phase 9 | Complete |
+| API-06 | Phase 2 | Complete |
+| WS-01 | Phase 3 | Complete |
+| WS-02 | Phase 3 | Complete |
+| WS-03 | Phase 3 | Complete |
+| WS-04 | Phase 3 | Complete |
+| WS-05 | Phase 3 | Complete |
+| WS-06 | Phase 3 | Complete |
+| WS-07 | Phase 3 | Complete |
+| WS-08 | Phase 3 | Complete |
+| WS-09 | Phase 3 | Complete |
 | SEC-01 | Phase 4 | Complete |
 | SEC-02 | Phase 4 | Complete |
 | SEC-03 | Phase 4 | Complete |
 | DB-01 | Phase 2 | Complete |
 | DB-02 | Phase 2 | Complete |
-| CHAT-01 | Phase 7 | Pending |
+| CHAT-01 | Phase 7 | Complete |
 | CHAT-02 | Phase 6 | Complete |
-| CHAT-03 | Phase 7 | Pending |
-| CHAT-04 | Phase 7 | Pending |
-| CHAT-05 | Phase 7 | Pending |
+| CHAT-03 | Phase 7 | Complete |
+| CHAT-04 | Phase 7 | Complete |
+| CHAT-05 | Phase 7 | Complete |
 | CHAT-06 | Phase 6 | Complete |
 | CHAT-07 | Phase 6 | Complete |
-| PERM-01 | Phase 8 | Pending |
-| PERM-02 | Phase 8 | Pending |
-| PERM-03 | Phase 8 | Pending |
-| CMD-01 | Phase 9 | Pending |
-| CMD-02 | Phase 9 | Pending |
-| CMD-03 | Phase 9 | Pending |
-| CMD-04 | Phase 9 | Pending |
-| CMD-05 | Phase 9 | Pending |
+| PERM-01 | Phase 8 | Complete |
+| PERM-02 | Phase 8 | Complete |
+| PERM-03 | Phase 8 | Complete |
+| CMD-01 | Phase 9 | Complete |
+| CMD-02 | Phase 9 | Complete |
+| CMD-03 | Phase 9 | Complete |
+| CMD-04 | Phase 9 | Complete |
+| CMD-05 | Phase 9 | Complete |
 | SESS-01 | Phase 10 | Pending |
 | SESS-02 | Phase 10 | Pending |
 | SESS-03 | Phase 10 | Pending |
@@ -182,4 +182,4 @@
 
 ---
 *Requirements defined: 2026-02-11*
-*Last updated: 2026-02-12 (Phase 6 completed - CHAT-02, CHAT-06, CHAT-07)*
+*Last updated: 2026-02-13 (Phase 9 completed - CMD-01 to CMD-05, API-05)*
