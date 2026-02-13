@@ -1,0 +1,38 @@
+/* Default theme variables */
+:root {
+  /* Colors */
+  --ccc-primary-color: #3b82f6;
+  --ccc-bg-primary: #ffffff;
+  --ccc-bg-secondary: #f9fafb;
+  --ccc-bg-hover: #f3f4f6;
+  --ccc-text-primary: #111827;
+  --ccc-text-secondary: #6b7280;
+  --ccc-border-color: #e5e7eb;
+
+  /* Status colors */
+  --ccc-status-running: #22c55e;
+  --ccc-status-stopped: #9ca3af;
+  --ccc-status-error: #ef4444;
+  --ccc-status-restarting: #eab308;
+
+  /* Spacing */
+  --ccc-spacing-xs: 0.25rem;
+  --ccc-spacing-sm: 0.5rem;
+  --ccc-spacing-md: 1rem;
+  --ccc-spacing-lg: 1.5rem;
+
+  /* Border radius */
+  --ccc-radius-sm: 0.25rem;
+  --ccc-radius-md: 0.5rem;
+  --ccc-radius-lg: 0.75rem;
+}
+
+/* Dark theme */
+.dark {
+  --ccc-bg-primary: #111827;
+  --ccc-bg-secondary: #1f2937;
+  --ccc-bg-hover: #374151;
+  --ccc-text-primary: #f9fafb;
+  --ccc-text-secondary: #9ca3af;
+  --ccc-border-color: #374151;
+}
