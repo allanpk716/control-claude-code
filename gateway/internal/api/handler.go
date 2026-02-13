@@ -355,6 +355,13 @@ type SetPermissionModeRequest struct {
 	Mode string `json:"mode"`
 }
 
+// SlashCommandResponse represents a slash command in API responses.
+type SlashCommandResponse struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Placeholder string `json:"placeholder,omitempty"`
+}
+
 // ApprovePermission handles POST /api/v1/sessions/{id}/approve requests.
 func (h *Handler) ApprovePermission(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -512,6 +519,57 @@ func (h *Handler) SetPermissionMode(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, map[string]string{"mode": req.Mode})
 }
 
+// GetSlashCommands handles GET /api/v1/sessions/{id}/slash-commands requests.
+func (h *Handler) GetSlashCommands(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	// Extract session ID from URL
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	// Verify session exists
+	_, err := h.manager.GetSession(sessionID)
+	if err != nil {
+		errMsg := err.Error()
+		if strings.Contains(errMsg, "not found") {
+			h.logger.DebugContext(ctx, "session not found", "id", sessionID)
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+		h.logger.ErrorContext(ctx, "failed to get session", "id", sessionID, "error", err)
+		respondError(w, http.StatusInternalServerError, "SESSION_GET_FAILED", errMsg)
+		return
+	}
+
+	// Return built-in commands (future: merge with SDK custom commands)
+	commands := []SlashCommandResponse{
+		{Name: "/help", Description: "Show available commands"},
+		{Name: "/clear", Description: "Clear chat history"},
+		{Name: "/commit", Description: "Create a git commit", Placeholder: "<message>"},
+		{Name: "/review-pr", Description: "Review a pull request", Placeholder: "<pr-number>"},
+		{Name: "/plan", Description: "Enter plan mode"},
+		{Name: "/fast", Description: "Toggle fast mode"},
+		{Name: "/compact", Description: "Compact conversation history"},
+		{Name: "/memory", Description: "Manage memory"},
+		{Name: "/permissions", Description: "Manage permissions"},
+		{Name: "/init", Description: "Initialize project"},
+		{Name: "/mcp", Description: "Manage MCP servers"},
+		{Name: "/vim", Description: "Toggle vim mode"},
+		{Name: "/doctor", Description: "Run diagnostics"},
+		{Name: "/config", Description: "Configure settings"},
+		{Name: "/terminal-setup", Description: "Setup terminal integration"},
+		{Name: "/sketch", Description: "Create UI sketch"},
+	}
+
+	respondJSON(w, http.StatusOK, map[string]interface{}{
+		"commands": commands,
+	})
+}
+
 // QueryFileSystem handles GET /api/v1/fs/* requests.
 func (h *Handler) QueryFileSystem(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -614,6 +672,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 				r.Post("/approve", h.ApprovePermission)
 				r.Post("/abort", h.AbortSession)
 				r.Put("/permission-mode", h.SetPermissionMode)
+				r.Get("/slash-commands", h.GetSlashCommands)
 				// WebSocket endpoint
 				r.Get("/ws", h.wsHandler.HandleWebSocket)
 			})
