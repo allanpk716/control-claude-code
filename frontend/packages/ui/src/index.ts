@@ -44,6 +44,23 @@ export {
   type PermissionModeSelectorProps,
 } from './components/toolbar'
 
+// Session components
+export {
+  DirectoryPicker,
+  CreateSessionForm,
+  SessionList,
+  SessionItem,
+  SessionStatusBadge,
+  EmptySessionState,
+  formatRelativeTime,
+  type DirectoryPickerProps,
+  type CreateSessionFormProps,
+  type SessionListProps,
+  type SessionItemProps,
+  type SessionStatusBadgeProps,
+  type EmptySessionStateProps,
+} from './components/session'
+
 // Hooks
 export {
   useAutoScroll,
