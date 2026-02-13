@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import toast from 'react-hot-toast'
 import {
   useStore,
+  useSession,
   ConnectionManager,
   connectStoreToManager,
   useConnection,
@@ -56,6 +57,9 @@ export function ChatInterface({
   const messages = useStore((s) => s.items)
   const streamingMessageId = useStore((s) => s.streamingMessageId)
   const addMessage = useStore((s) => s.addMessage)
+
+  // Session hook for slash commands and command history
+  const { currentSession } = useSession()
 
   // Connection hook
   const { status } = useConnection()
@@ -185,6 +189,8 @@ export function ChatInterface({
               isStreaming={isStreaming}
               placeholder="Type a message to Claude..."
               sendExecuteCommand={sendExecuteCommand}
+              sessionId={currentSession?.id}
+              workDir={currentSession?.workingDirectory}
             />
           }
           footerSlot={
