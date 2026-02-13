@@ -1,13 +1,19 @@
 import type { StateCreator } from 'zustand'
-import type { WSMessage, AIResponsePayload, UserMessageBroadcastPayload } from '../types/messages'
+import type { WSMessage, AIResponsePayload, UserMessageBroadcastPayload, CommandOutputPayload } from '../types/messages'
 
 export interface Message {
   id: string
-  type: 'user' | 'ai' | 'system'
+  type: 'user' | 'ai' | 'system' | 'command'
   content: string
   timestamp: number
   isStreaming?: boolean
   messageId?: string  // AI response message ID for streaming updates
+  // Command-specific fields
+  commandId?: string       // ID for looking up in runningCommands
+  command?: string         // The shell command being executed
+  commandOutputs?: CommandOutputPayload[]  // Array of output chunks
+  isCommandComplete?: boolean
+  exitCode?: number
 }
 
 export interface MessagesStateData {
@@ -19,6 +25,7 @@ export interface MessagesStateData {
 export interface MessagesActions {
   addMessage: (message: Message) => void
   updateStreamingMessage: (messageId: string, content: string, isComplete: boolean) => void
+  updateCommandMessage: (commandId: string, output: CommandOutputPayload, isComplete: boolean, exitCode?: number) => void
   setMessages: (messages: Message[]) => void
   clearMessages: () => void
   reset: () => void
@@ -80,6 +87,51 @@ export const createMessagesSlice: StateCreator<
         items: [...state.items, newMessage],
         lastMessageId: newMessage.id,
         streamingMessageId: isComplete ? null : messageId,
+      }
+    }),
+
+  updateCommandMessage: (commandId, output, isComplete, exitCode) =>
+    set((state) => {
+      const existingIndex = state.items.findIndex((m) => m.commandId === commandId)
+
+      if (existingIndex >= 0) {
+        // Update existing command message
+        const items = [...state.items]
+        const existingMessage = items[existingIndex]!
+        const existingOutputs = existingMessage.commandOutputs ?? []
+        const updatedMessage: Message = {
+          ...existingMessage,
+          commandOutputs: [...existingOutputs, output],
+          isCommandComplete: isComplete,
+        }
+        if (exitCode !== undefined) {
+          updatedMessage.exitCode = exitCode
+        }
+        items[existingIndex] = updatedMessage
+        return {
+          ...state,
+          items,
+        }
+      }
+
+      // Create new command message (fallback, should not happen normally)
+      const newMessage: Message = {
+        id: `cmd-${commandId}`,
+        type: 'command',
+        content: '',
+        timestamp: Date.now(),
+        commandId,
+        command: output.output, // Use first output as command (not ideal but fallback)
+        commandOutputs: [output],
+        isCommandComplete: isComplete,
+      }
+      if (exitCode !== undefined) {
+        newMessage.exitCode = exitCode
+      }
+      return {
+        ...state,
+        items: [...state.items, newMessage],
+        lastMessageId: newMessage.id,
       }
     }),
 
