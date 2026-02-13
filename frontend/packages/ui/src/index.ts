@@ -49,10 +49,13 @@ export {
   useStopGeneration,
   usePermissionDecision,
   usePermissionMode,
+  useSlashCommands,
   type UseAutoScrollOptions,
   type AutoScrollState,
   type UsePermissionDecisionReturn,
   type UsePermissionModeReturn,
+  type SlashCommand,
+  type UseSlashCommandsReturn,
 } from './hooks'
 
 // Utils
