@@ -20,10 +20,31 @@ type MessageRouter struct {
 	sendMessageToSession func(sessionID string, message string) error
 	// approvePermission is the callback to approve/deny a permission
 	approvePermission func(sessionID string, toolUseID string, approved bool) error
+	// executeCommand is the callback to execute a shell command
+	executeCommand func(sessionID string, commandID string, command string) error
+	// terminateCommand is the callback to terminate a running command
+	terminateCommand func(sessionID string, commandID string) error
 }
 
 // MessageHandlerFunc is the signature for message handler functions.
 type MessageHandlerFunc func(payload json.RawMessage, clientID string)
+
+// MessageRouterOption is a functional option for configuring MessageRouter.
+type MessageRouterOption func(*MessageRouter)
+
+// WithExecuteCommand sets the execute command callback.
+func WithExecuteCommand(fn func(sessionID string, commandID string, command string) error) MessageRouterOption {
+	return func(r *MessageRouter) {
+		r.executeCommand = fn
+	}
+}
+
+// WithTerminateCommand sets the terminate command callback.
+func WithTerminateCommand(fn func(sessionID string, commandID string) error) MessageRouterOption {
+	return func(r *MessageRouter) {
+		r.terminateCommand = fn
+	}
+}
 
 // NewMessageRouter creates a new MessageRouter for a session.
 func NewMessageRouter(
@@ -32,6 +53,7 @@ func NewMessageRouter(
 	logger *slog.Logger,
 	sendMessageToSession func(sessionID string, message string) error,
 	approvePermission func(sessionID string, toolUseID string, approved bool) error,
+	opts ...MessageRouterOption,
 ) *MessageRouter {
 	if logger == nil {
 		logger = slog.Default()
@@ -44,6 +66,11 @@ func NewMessageRouter(
 		hub:                  hub,
 		sendMessageToSession: sendMessageToSession,
 		approvePermission:    approvePermission,
+	}
+
+	// Apply options
+	for _, opt := range opts {
+		opt(router)
 	}
 
 	// Register default handlers
@@ -59,6 +86,8 @@ func (r *MessageRouter) registerHandlers() {
 	r.handlers[WSMsgApproveRequest] = r.handleApproveRequest
 	r.handlers[WSMsgSyncRequest] = r.handleSyncRequest
 	r.handlers[WSMsgPong] = r.handlePong
+	r.handlers[WSMsgExecuteCommand] = r.handleExecuteCommand
+	r.handlers[WSMsgTerminateCommand] = r.handleTerminateCommand
 }
 
 // HandleMessage routes an incoming message to the appropriate handler.
@@ -269,6 +298,93 @@ func (r *MessageRouter) handlePong(payload json.RawMessage, clientID string) {
 
 	// Signal that pong was received
 	client.SignalPongReceived()
+}
+
+// handleExecuteCommand handles execute_command from clients.
+// It executes a shell command and streams output back to all clients.
+func (r *MessageRouter) handleExecuteCommand(payload json.RawMessage, clientID string) {
+	var execPayload ExecuteCommandPayload
+	if err := json.Unmarshal(payload, &execPayload); err != nil {
+		r.logger.Warn("failed to parse execute_command payload", "error", err, "clientId", clientID)
+		r.sendErrorToClient(clientID, "PARSE_ERROR", "Failed to parse execute_command payload")
+		return
+	}
+
+	// Validate command is not empty
+	if execPayload.Command == "" {
+		r.logger.Warn("empty shell command", "clientId", clientID)
+		r.sendErrorToClient(clientID, "EMPTY_COMMAND", "Command cannot be empty")
+		return
+	}
+
+	// Validate command ID is not empty
+	if execPayload.CommandID == "" {
+		r.logger.Warn("empty commandId", "clientId", clientID)
+		r.sendErrorToClient(clientID, "EMPTY_COMMAND_ID", "commandId is required")
+		return
+	}
+
+	r.logger.Info("executing shell command",
+		"clientId", clientID,
+		"commandId", execPayload.CommandID,
+		"command", execPayload.Command)
+
+	// Send command_start notification to all clients
+	startPayload := CommandStartPayload{
+		CommandID: execPayload.CommandID,
+		Command:   execPayload.Command,
+	}
+	startMsg, err := NewWSMessage(WSMsgCommandStart, startPayload)
+	if err != nil {
+		r.logger.Error("failed to create command_start message", "error", err)
+		return
+	}
+	startBytes, err := json.Marshal(startMsg)
+	if err != nil {
+		r.logger.Error("failed to marshal command_start message", "error", err)
+		return
+	}
+	r.hub.BroadcastAll(startBytes)
+
+	// Execute the command via callback
+	if r.executeCommand != nil {
+		if err := r.executeCommand(r.sessionID, execPayload.CommandID, execPayload.Command); err != nil {
+			r.logger.Error("failed to execute command", "error", err, "clientId", clientID)
+			r.sendErrorToClient(clientID, "EXECUTE_FAILED", "Failed to execute command")
+			return
+		}
+	}
+}
+
+// handleTerminateCommand handles terminate_command from clients.
+// It terminates a running shell command.
+func (r *MessageRouter) handleTerminateCommand(payload json.RawMessage, clientID string) {
+	var termPayload TerminateCommandPayload
+	if err := json.Unmarshal(payload, &termPayload); err != nil {
+		r.logger.Warn("failed to parse terminate_command payload", "error", err, "clientId", clientID)
+		r.sendErrorToClient(clientID, "PARSE_ERROR", "Failed to parse terminate_command payload")
+		return
+	}
+
+	// Validate command ID is not empty
+	if termPayload.CommandID == "" {
+		r.logger.Warn("empty commandId in terminate_command", "clientId", clientID)
+		r.sendErrorToClient(clientID, "EMPTY_COMMAND_ID", "commandId is required")
+		return
+	}
+
+	r.logger.Info("terminating command",
+		"clientId", clientID,
+		"commandId", termPayload.CommandID)
+
+	// Terminate the command via callback
+	if r.terminateCommand != nil {
+		if err := r.terminateCommand(r.sessionID, termPayload.CommandID); err != nil {
+			r.logger.Error("failed to terminate command", "error", err, "clientId", clientID)
+			r.sendErrorToClient(clientID, "TERMINATE_FAILED", "Failed to terminate command")
+			return
+		}
+	}
 }
 
 // sendErrorToClient sends an error message to a specific client.
