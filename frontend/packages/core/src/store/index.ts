@@ -238,6 +238,18 @@ export function connectStoreToManager(manager: ConnectionManager): () => void {
       case 'command_start': {
         const payload = message.payload as CommandStartPayload
         store.startCommand(payload.commandId, payload.command)
+
+        // Create command message in chat list
+        store.addMessage({
+          id: `cmd-${payload.commandId}`,
+          type: 'command',
+          content: '',  // Command messages don't use content field
+          timestamp: message.timestamp,
+          commandId: payload.commandId,
+          command: payload.command,
+          commandOutputs: [],
+          isCommandComplete: false,
+        })
         break
       }
 
@@ -245,8 +257,17 @@ export function connectStoreToManager(manager: ConnectionManager): () => void {
         const payload = message.payload as CommandOutputPayload
         if (payload.isComplete) {
           store.completeCommand(payload.commandId, payload.exitCode ?? 0)
+          // Update message to mark complete with exit code
+          store.updateCommandMessage(
+            payload.commandId,
+            payload,
+            true,
+            payload.exitCode
+          )
         } else {
           store.appendCommandOutput(payload.commandId, payload)
+          // Update message with new output chunk
+          store.updateCommandMessage(payload.commandId, payload, false)
         }
         break
       }
