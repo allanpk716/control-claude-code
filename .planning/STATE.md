@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 10 of 10 (Session Management & Packaging) - In Progress
-Plan: 1 of 6 complete (10-01 just completed)
+Plan: 4 of 6 complete (10-04 just completed)
 Status: In progress
-Last activity: 2026-02-13 - Completed 10-01-PLAN.md (Session List UI Components)
+Last activity: 2026-02-13 - Completed 10-04-PLAN.md (Dual UMD + ESM Build Configuration)
 
-Progress: [███████████████████░] 95%
+Progress: [████████████████████] 98%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 44
-- Average duration: 5.2 min
-- Total execution time: 3.9 hours
+- Total plans completed: 47
+- Average duration: 5.3 min
+- Total execution time: 4.2 hours
 
 **By Phase:**
 
@@ -36,11 +36,11 @@ Progress: [███████████████████░] 95%
 | 07    | 4     | 4        | 4     | 5.3 min  |
 | 08    | 4     | 4        | 4     | 4.0 min  |
 | 09    | 6     | 6        | 6     | 5.8 min  |
-| 10    | 1     | 1        | 6     | 12.0 min |
+| 10    | 4     | 4        | 6     | 8.3 min  |
 
 **Recent Trend:**
-- Last 4 plans: 10-01 (12 min), 09-06 (4 min), 09-04 (16 min), 09-05 (14 min)
-- Trend: Session list UI components with CSS Modules styling
+- Last 4 plans: 10-04 (15 min), 10-02 (6 min), 10-01 (6 min), 09-06 (4 min)
+- Trend: Dual UMD + ESM build configuration with CSS Modules
 
 *Updated after each plan completion*
 
@@ -103,6 +103,10 @@ Recent decisions affecting current work:
 - [10-01]: Hover-reveal pattern for action buttons to reduce visual noise
 - [10-01]: formatRelativeTime utility for human-readable timestamps (e.g., "2 hours ago")
 - [10-01]: Conditional prop spreading for optional callbacks to satisfy exactOptionalPropertyTypes
+- [10-04]: Custom Vite plugin to skip esbuild transpile for UMD format (Vite 6 workaround for Shiki large JSON data)
+- [10-04]: Single entry point for core package to support UMD (sacrificed multi-entry for UMD compatibility)
+- [10-04]: CSS Modules with ccc_ prefix for scoped class names
+- [10-04]: UMD global variables: ControlClaudeCodeCore, ControlClaudeCodeUI
 
 ### Pending Todos
 
@@ -115,6 +119,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-13
-Current activity: Completed 10-01-PLAN.md (Session List UI Components)
+Current activity: Completed 10-04-PLAN.md (Dual UMD + ESM Build Configuration)
 Resume file: None
-Next plan: 10-02 - Create Session Form Components
+Next plan: 10-05 - Theme System
