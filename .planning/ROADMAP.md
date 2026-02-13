@@ -174,13 +174,13 @@ Plans:
   3. Typing "/" in the input shows a list of available Claude Code slash commands
   4. Selecting a slash command from the autocomplete list inserts it into the input
   5. Slash command list is fetched from the gateway and reflects what Claude Code actually supports
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 09-01: Command input component and real-time output renderer
-- [ ] 09-02: Running command list with terminate action
-- [ ] 09-03: Slash command discovery — gateway endpoint + frontend fetch and cache
-- [ ] 09-04: Slash command autocomplete — trigger on "/", fuzzy filter, keyboard navigation
+- [ ] 09-01-PLAN.md — Command output component with ANSI formatting and real-time display
+- [ ] 09-02-PLAN.md — Commands state slice, MessageItem extension, command history hook
+- [ ] 09-03-PLAN.md — Gateway slash-commands API and useSlashCommands hook
+- [ ] 09-04-PLAN.md — SlashCommandMenu component with fuzzy matching and ChatInput integration
 
 ### Phase 10: Session Management & Packaging
 **Goal**: Users can manage multiple sessions through the UI, and the entire component library is packaged as UMD/ESM with isolated styles ready for third-party integration
