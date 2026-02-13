@@ -19,7 +19,7 @@ import {
   wsMessageToCommandOutput,
 } from './commandsSlice'
 import type { ConnectionManager, ConnectionEvent } from '../connection'
-import type { WSMessage, CommandOutputPayload, CommandStartPayload } from '../types/messages'
+import type { WSMessage, CommandOutputPayload, CommandStartPayload, SessionListUpdatePayload } from '../types/messages'
 
 // Initial states for reset
 import { initialConnectionState } from './connectionSlice'
@@ -217,6 +217,19 @@ export function connectStoreToManager(manager: ConnectionManager): () => void {
       case 'state_change': {
         const payload = message.payload as { state: string; error?: string }
         store.updateSessionState(payload.state as SessionState, payload.error)
+        break
+      }
+
+      case 'session_list_update': {
+        // Handle real-time session list updates from gateway
+        // This allows users to see status changes for all sessions, not just current
+        const payload = message.payload as SessionListUpdatePayload
+        store.updateAvailableSessionState({
+          sessionId: payload.sessionId,
+          state: payload.state,
+          ...(payload.error !== undefined && { error: payload.error }),
+          ...(payload.lastActivityAt !== undefined && { lastActivityAt: payload.lastActivityAt }),
+        })
         break
       }
 

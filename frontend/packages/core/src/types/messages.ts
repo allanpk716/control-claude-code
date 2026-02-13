@@ -32,6 +32,7 @@ export const WSMessageType = {
   SyncMessages: 'sync_messages',
   Error: 'error',
   UserMessageBroadcast: 'user_message_broadcast',
+  SessionListUpdate: 'session_list_update',
 } as const
 
 export type WSMessageTypeValue = (typeof WSMessageType)[keyof typeof WSMessageType]
@@ -222,6 +223,21 @@ export interface UserMessageBroadcastPayload {
 }
 
 /**
+ * Payload for session list update notification.
+ * Sent by gateway when any session's state changes.
+ */
+export interface SessionListUpdatePayload {
+  /** ID of the session that changed */
+  sessionId: string
+  /** New session state */
+  state: SessionState
+  /** Error message if state is "error" */
+  error?: string
+  /** Timestamp of last activity */
+  lastActivityAt?: number
+}
+
+/**
  * Payload for server ping (requires pong response).
  */
 export type PingPayload = Record<string, never>
@@ -255,9 +271,9 @@ export type SessionState =
   | 'idle'
   | 'starting'
   | 'running'
+  | 'stopping'
   | 'stopped'
   | 'error'
-  | 'exited'
 
 // ============================================================================
 // Connection State Types
