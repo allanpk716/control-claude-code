@@ -9,12 +9,16 @@
     ".": {
       "import": "./dist/index.js",
       "require": "./dist/index.cjs",
+      "umd": "./dist/index.umd.js",
       "types": "./dist/index.d.ts"
     },
     "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist"
+  ],
+  "sideEffects": [
+    "*.css"
   ],
   "scripts": {
     "dev": "vite",

@@ -1,0 +1,398 @@
+/* SessionList.module.css - CSS Modules for session components */
+
+/* Container styles */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: var(--ccc-bg-primary, #ffffff);
+  border-radius: 0.5rem;
+  border: 1px solid var(--ccc-border-color, #e5e7eb);
+}
+
+/* List styles */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Session item styles */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--ccc-bg-secondary, #f9fafb);
+  border-radius: 0.375rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.item:hover {
+  background-color: var(--ccc-bg-hover, #f3f4f6);
+  border-color: var(--ccc-border-color, #e5e7eb);
+}
+
+.itemSelected {
+  background-color: var(--ccc-bg-selected, #eff6ff);
+  border-color: var(--ccc-primary-color, #3b82f6);
+}
+
+/* Item info section */
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.itemName {
+  font-weight: 500;
+  color: var(--ccc-text-primary, #111827);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itemPath {
+  font-size: 0.75rem;
+  color: var(--ccc-text-secondary, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Timestamp styles */
+.timestamps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--ccc-text-tertiary, #9ca3af);
+  flex-shrink: 0;
+}
+
+.timestampLabel {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Action buttons - hidden by default, visible on hover */
+.itemActions {
+  display: flex;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.item:hover .itemActions {
+  opacity: 1;
+}
+
+.actionButton {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.25rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.startButton {
+  color: #22c55e;
+  background-color: transparent;
+  border-color: #22c55e;
+}
+
+.startButton:hover {
+  background-color: #22c55e;
+  color: white;
+}
+
+.stopButton {
+  color: #ef4444;
+  background-color: transparent;
+  border-color: #ef4444;
+}
+
+.stopButton:hover {
+  background-color: #ef4444;
+  color: white;
+}
+
+.deleteButton {
+  color: var(--ccc-text-secondary, #6b7280);
+  background-color: transparent;
+  border-color: var(--ccc-border-color, #d1d5db);
+}
+
+.deleteButton:hover {
+  background-color: #ef4444;
+  border-color: #ef4444;
+  color: white;
+}
+
+/* Status badge styles */
+.statusBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.statusDot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.statusRunning {
+  background-color: #22c55e;
+}
+
+.statusStopped {
+  background-color: #9ca3af;
+}
+
+.statusError {
+  background-color: #ef4444;
+}
+
+.statusRestarting {
+  background-color: #eab308;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.statusLabel {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ccc-text-secondary, #6b7280);
+  text-transform: capitalize;
+}
+
+/* Pulse animation for starting/restarting states */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+/* Empty state styles */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--ccc-text-secondary, #6b7280);
+}
+
+.emptyIcon {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  color: var(--ccc-text-tertiary, #9ca3af);
+}
+
+.emptyTitle {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ccc-text-primary, #111827);
+  margin-bottom: 0.5rem;
+}
+
+.emptyDescription {
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  max-width: 20rem;
+}
+
+.createButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: white;
+  background-color: var(--ccc-primary-color, #3b82f6);
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.createButton:hover {
+  background-color: var(--ccc-primary-hover, #2563eb);
+}
+
+/* Header with create button */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ccc-border-color, #e5e7eb);
+}
+
+.headerTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ccc-text-primary, #111827);
+}
+
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: white;
+  background-color: var(--ccc-primary-color, #3b82f6);
+  border-radius: 0.25rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.headerButton:hover {
+  background-color: var(--ccc-primary-hover, #2563eb);
+}
+
+/* Loading and error states */
+.loading {
+  padding: 2rem;
+  text-align: center;
+  color: var(--ccc-text-secondary, #6b7280);
+}
+
+.error {
+  padding: 1rem;
+  color: #ef4444;
+  background-color: #fef2f2;
+  border-radius: 0.375rem;
+  border: 1px solid #fecaca;
+}
+
+/* Form container */
+.formContainer {
+  padding: 1rem;
+  background-color: var(--ccc-bg-secondary, #f9fafb);
+  border-radius: 0.375rem;
+  border: 1px solid var(--ccc-border-color, #e5e7eb);
+  margin-bottom: 0.75rem;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.cancelButton {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ccc-text-secondary, #6b7280);
+  background-color: white;
+  border-radius: 0.25rem;
+  border: 1px solid var(--ccc-border-color, #d1d5db);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cancelButton:hover {
+  background-color: var(--ccc-bg-hover, #f3f4f6);
+}
+
+.submitButton {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: white;
+  background-color: var(--ccc-primary-color, #3b82f6);
+  border-radius: 0.25rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.submitButton:hover {
+  background-color: var(--ccc-primary-hover, #2563eb);
+}
+
+.submitButton:disabled {
+  background-color: var(--ccc-text-tertiary, #9ca3af);
+  cursor: not-allowed;
+}
+
+/* Form fields */
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.formLabel {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ccc-text-primary, #111827);
+}
+
+.formInput {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ccc-text-primary, #111827);
+  background-color: white;
+  border: 1px solid var(--ccc-border-color, #d1d5db);
+  border-radius: 0.25rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.formInput:focus {
+  border-color: var(--ccc-primary-color, #3b82f6);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.formError {
+  font-size: 0.75rem;
+  color: #ef4444;
+}
+
+.pathValidation {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.pathValid {
+  color: #22c55e;
+}
+
+.pathInvalid {
+  color: #ef4444;
+}
+
+.pathChecking {
+  color: #eab308;
+}
