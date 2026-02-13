@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import TextareaAutosize from 'react-textarea-autosize'
 import { Resizable, type ResizeCallback } from 're-resizable'
 import useLocalStorageState from 'use-local-storage-state'
 import { FormatToolbar } from './FormatToolbar'
+import { SlashCommandMenu } from './SlashCommandMenu'
+import { useSlashCommands } from '../../hooks/useSlashCommands'
+import { useCommandHistory } from '../../hooks/useCommandHistory'
+import type { SlashCommand } from '../../hooks/useSlashCommands'
 
 export interface ChatInputProps {
   /** Callback when message is sent */
@@ -19,6 +23,10 @@ export interface ChatInputProps {
   className?: string
   /** Callback to execute a shell command (! prefix) */
   sendExecuteCommand?: (commandId: string, command: string) => void
+  /** Session ID for slash commands */
+  sessionId?: string | null
+  /** Working directory for command history */
+  workDir?: string
 }
 
 const MIN_HEIGHT = 80
@@ -30,15 +38,17 @@ const ENTER_MODE_KEY = 'enter-mode'
 
 /**
  * ChatInput component with auto-expanding textarea, draggable resize,
- * formatting toolbar, and draft persistence.
+ * formatting toolbar, slash command autocomplete, and draft persistence.
  *
  * Features:
  * - Auto-expanding textarea (react-textarea-autosize)
  * - Draggable height resize (re-resizable)
  * - FormatToolbar for markdown formatting
+ * - Slash command autocomplete with fuzzy matching
+ * - Command history navigation (up/down arrows)
  * - Enter sends (default), Shift+Enter newline, mode toggleable
  * - Ctrl+Enter always sends
- * - ESC stops generation (if streaming)
+ * - ESC stops generation (if streaming) or closes slash menu
  * - Auto-focus on mount
  * - Draft persistence in localStorage
  * - Input height persistence
@@ -52,11 +62,20 @@ export function ChatInput({
   placeholder = 'Type a message...',
   className,
   sendExecuteCommand,
+  sessionId = null,
+  workDir = '',
 }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const [draft, setDraft] = useLocalStorageState<string>(DRAFT_KEY, { defaultValue: '' })
   const [height, setHeight] = useLocalStorageState<number>(HEIGHT_KEY, { defaultValue: DEFAULT_HEIGHT })
   const [enterMode, setEnterMode] = useLocalStorageState<'send' | 'newline'>(ENTER_MODE_KEY, { defaultValue: 'send' })
+
+  // Slash command menu state
+  const [showSlashMenu, setShowSlashMenu] = useState(false)
+
+  // Hooks for slash commands and history
+  const { commands } = useSlashCommands(sessionId)
+  const { addCommand, navigateUp, navigateDown, resetNavigation } = useCommandHistory(workDir)
 
   // Track character count
   const charCount = draft.length
@@ -66,10 +85,34 @@ export function ChatInput({
     textareaRef.current?.focus()
   }, [])
 
+  // Handle draft change and slash menu trigger
+  const handleDraftChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const value = e.target.value
+      setDraft(value)
+      // Show menu only when input starts with '/' and no space yet
+      setShowSlashMenu(value.startsWith('/') && !value.includes(' '))
+    },
+    [setDraft]
+  )
+
+  // Handle slash command selection
+  const handleSlashCommandSelect = useCallback(
+    (cmd: SlashCommand) => {
+      setDraft(cmd.name + ' ') // Add space for parameters
+      setShowSlashMenu(false)
+      setTimeout(() => textareaRef.current?.focus(), 0)
+    },
+    [setDraft]
+  )
+
   // Handle send
   const handleSend = useCallback(() => {
     const trimmed = draft.trim()
     if (trimmed && !disabled) {
+      // Add to command history
+      addCommand(trimmed)
+
       // Check if it's a shell command (starts with !)
       if (trimmed.startsWith('!') && sendExecuteCommand) {
         const shellCommand = trimmed.slice(1).trim()
@@ -77,24 +120,49 @@ export function ChatInput({
           const commandId = crypto.randomUUID()
           sendExecuteCommand(commandId, shellCommand)
           setDraft('')
+          resetNavigation()
+          setShowSlashMenu(false)
           setTimeout(() => textareaRef.current?.focus(), 0)
         }
       } else {
         // Regular message
         onSend(trimmed)
         setDraft('')
+        resetNavigation()
+        setShowSlashMenu(false)
         setTimeout(() => textareaRef.current?.focus(), 0)
       }
     }
-  }, [draft, disabled, onSend, sendExecuteCommand, setDraft])
+  }, [draft, disabled, onSend, sendExecuteCommand, setDraft, addCommand, resetNavigation])
 
   // Handle keyboard shortcuts
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      // If slash menu is open, let it handle keyboard events (via window listener)
+      // Just skip our custom handling here
+      if (showSlashMenu) {
+        // Tab/Enter/Escape/ArrowUp/ArrowDown are handled by SlashCommandMenu
+        return
+      }
+
       // ESC stops generation
       if (e.key === 'Escape' && isStreaming && onStop) {
         e.preventDefault()
         onStop()
+        return
+      }
+
+      // History navigation when not in slash mode
+      if (e.key === 'ArrowUp' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !draft.startsWith('/')) {
+        e.preventDefault()
+        const cmd = navigateUp()
+        if (cmd !== null) setDraft(cmd)
+        return
+      }
+      if (e.key === 'ArrowDown' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !draft.startsWith('/')) {
+        e.preventDefault()
+        const cmd = navigateDown()
+        if (cmd !== null) setDraft(cmd)
         return
       }
 
@@ -131,7 +199,7 @@ export function ChatInput({
         }
       }
     },
-    [draft, enterMode, handleSend, isStreaming, onStop]
+    [draft, enterMode, handleSend, isStreaming, onStop, showSlashMenu, navigateUp, navigateDown, setDraft]
   )
 
   // Apply markdown formatting
@@ -190,7 +258,19 @@ export function ChatInput({
   const isEmpty = draft.trim().length === 0
 
   return (
-    <div className={`bg-white dark:bg-gray-900 ${className ?? ''}`}>
+    <div className={`relative bg-white dark:bg-gray-900 ${className ?? ''}`}>
+      {/* Slash command menu - rendered above input */}
+      {showSlashMenu && (
+        <SlashCommandMenu
+          commands={commands}
+          inputValue={draft}
+          isOpen={showSlashMenu}
+          onSelect={handleSlashCommandSelect}
+          onClose={() => setShowSlashMenu(false)}
+          anchorRef={textareaRef}
+        />
+      )}
+
       <Resizable
         defaultSize={{ height: height ?? DEFAULT_HEIGHT, width: '100%' }}
         minHeight={MIN_HEIGHT}
@@ -212,7 +292,7 @@ export function ChatInput({
             <TextareaAutosize
               ref={textareaRef}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={handleDraftChange}
               onKeyDown={handleKeyDown}
               placeholder={placeholder ?? 'Message Claude... (type !command for shell)'}
               disabled={disabled}

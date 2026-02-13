@@ -17,6 +17,7 @@ export {
   ChatInterface,
   PermissionRequestCard,
   CommandOutput,
+  SlashCommandMenu,
   type ChatContainerProps,
   type MessageListProps,
   type MessageItemProps,
@@ -28,6 +29,7 @@ export {
   type ChatInterfaceProps,
   type PermissionRequestCardProps,
   type CommandOutputProps,
+  type SlashCommandMenuProps,
 } from './components/chat'
 
 // Dialogs
