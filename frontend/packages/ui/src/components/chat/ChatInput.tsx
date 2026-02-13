@@ -17,6 +17,8 @@ export interface ChatInputProps {
   placeholder?: string
   /** Additional CSS classes */
   className?: string
+  /** Callback to execute a shell command (! prefix) */
+  sendExecuteCommand?: (commandId: string, command: string) => void
 }
 
 const MIN_HEIGHT = 80
@@ -49,6 +51,7 @@ export function ChatInput({
   disabled = false,
   placeholder = 'Type a message...',
   className,
+  sendExecuteCommand,
 }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const [draft, setDraft] = useLocalStorageState<string>(DRAFT_KEY, { defaultValue: '' })
@@ -67,12 +70,23 @@ export function ChatInput({
   const handleSend = useCallback(() => {
     const trimmed = draft.trim()
     if (trimmed && !disabled) {
-      onSend(trimmed)
-      setDraft('')
-      // Refocus after send
-      setTimeout(() => textareaRef.current?.focus(), 0)
+      // Check if it's a shell command (starts with !)
+      if (trimmed.startsWith('!') && sendExecuteCommand) {
+        const shellCommand = trimmed.slice(1).trim()
+        if (shellCommand) {
+          const commandId = crypto.randomUUID()
+          sendExecuteCommand(commandId, shellCommand)
+          setDraft('')
+          setTimeout(() => textareaRef.current?.focus(), 0)
+        }
+      } else {
+        // Regular message
+        onSend(trimmed)
+        setDraft('')
+        setTimeout(() => textareaRef.current?.focus(), 0)
+      }
     }
-  }, [draft, disabled, onSend, setDraft])
+  }, [draft, disabled, onSend, sendExecuteCommand, setDraft])
 
   // Handle keyboard shortcuts
   const handleKeyDown = useCallback(
@@ -200,7 +214,7 @@ export function ChatInput({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder}
+              placeholder={placeholder ?? 'Message Claude... (type !command for shell)'}
               disabled={disabled}
               className="w-full h-full p-3 resize-none border-0 outline-none bg-transparent text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
               minRows={2}
