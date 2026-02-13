@@ -194,14 +194,15 @@ Plans:
   3. Component library builds as both UMD and ESM bundles with React externalized
   4. Library CSS is scoped/namespaced and does not leak styles into or absorb styles from the host application
   5. A third-party React app can import the library, render the chat component, and connect to a running gateway
-**Plans**: TBD
+**Plans:** 6 plans
 
 Plans:
-- [ ] 10-01: Session list component — status badges, create/start/stop actions
-- [ ] 10-02: Session creation flow — directory picker or input, validation, wired to REST API
-- [ ] 10-03: Vite library mode build — UMD + ESM output, React externalized, tree-shaking verified
-- [ ] 10-04: CSS isolation — scoped class names or CSS modules, no global style leakage
-- [ ] 10-05: Integration smoke test — third-party app imports library, connects to gateway, sends a message
+- [ ] 10-01-PLAN.md — Session list components (SessionList, SessionItem, SessionStatusBadge, EmptySessionState)
+- [ ] 10-02-PLAN.md — Session creation form with DirectoryPicker (showDirectoryPicker + fallback)
+- [ ] 10-03-PLAN.md — useSessions hook for session CRUD operations via REST API
+- [ ] 10-04-PLAN.md — Vite library mode UMD + ESM configuration, React externalized
+- [ ] 10-05-PLAN.md — CSS Modules + themes.css for style isolation
+- [ ] 10-06-PLAN.md — Integration smoke test (third-party app import verification)
 
 ## Progress
 
@@ -219,8 +220,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 7. Chat Interface | 4/4 | Complete | 2026-02-12 |
 | 8. Permission System | 4/4 | Complete | 2026-02-13 |
 | 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
-| 10. Session Management & Packaging | 0/5 | Not started | - |
+| 10. Session Management & Packaging | 0/6 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-13 (Phase 9 complete)*
+*Last updated: 2026-02-13 (Phase 10 planned)*
