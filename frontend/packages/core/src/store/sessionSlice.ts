@@ -10,9 +10,11 @@ export type SessionState =
 
 export interface SessionInfo {
   id: string
+  name?: string
   workingDirectory: string
   state: SessionState
   createdAt: number
+  lastActivityAt?: number
   error?: string
 }
 
@@ -109,7 +111,7 @@ export const createSessionSlice: StateCreator<
         updatedSession.error = payload.error
       }
       if (payload.lastActivityAt !== undefined) {
-        updatedSession.createdAt = payload.lastActivityAt
+        updatedSession.lastActivityAt = payload.lastActivityAt
       }
 
       return {

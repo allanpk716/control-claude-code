@@ -17,13 +17,14 @@ export type {
 } from './connection'
 
 // Store
-export { useStore, connectStoreToManager, useConnection, useSession, useMessages, usePermissions } from './store'
+export { useStore, connectStoreToManager, useConnection, useSession, useMessages, usePermissions, useCommands } from './store'
 export type {
+  BoundStore,
   // Connection
   ConnectionState,
   ConnectionActions,
   // Session
-  SessionState as StoreSessionState,
+  SessionState,
   SessionInfo,
   SessionStateData,
   SessionActions,
