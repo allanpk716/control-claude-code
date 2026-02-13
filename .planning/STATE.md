@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 Phase: 9 of 10 (Command Execution & Slash Commands) - Complete
 Plan: 5 of 5 complete
 Status: Phase complete
-Last activity: 2026-02-13 - Completed 09-05-PLAN.md (Shell Command Execution Flow)
+Last activity: 2026-02-13 - Completed 09-02-PLAN.md (Command State & History)
 
 Progress: [██████████████████░] 92%
 
@@ -38,8 +38,8 @@ Progress: [██████████████████░] 92%
 | 09    | 5     | 5        | 5     | 4.0 min  |
 
 **Recent Trend:**
-- Last 4 plans: 09-02 (4 min), 09-03 (3 min), 09-04 (3 min), 09-05 (14 min)
-- Trend: Command Execution & Slash Commands phase completed with shell execution flow
+- Last 4 plans: 09-05 (14 min), 09-02 (3 min), 09-03 (3 min), 09-04 (3 min)
+- Trend: Command history with localStorage persistence per working directory
 
 *Updated after each plan completion*
 
@@ -89,6 +89,8 @@ Recent decisions affecting current work:
 - [09-03]: Memory-only caching for slash commands (no localStorage)
 - [09-05]: cmd.exe on Windows for shell command execution (not sh -c)
 - [09-05]: Inline SVG for icons to avoid external dependencies
+- [09-02]: FNV-1a hash for localStorage keys from directory paths
+- [09-02]: Command history 50 items max per directory, skip consecutive duplicates
 
 ### Pending Todos
 
