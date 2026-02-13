@@ -9,20 +9,14 @@
     ".": {
       "import": "./dist/index.js",
       "require": "./dist/index.cjs",
+      "umd": "./dist/index.umd.js",
       "types": "./dist/index.d.ts"
-    },
-    "./connection": {
-      "import": "./dist/connection.js",
-      "require": "./dist/connection.cjs"
-    },
-    "./store": {
-      "import": "./dist/store.js",
-      "require": "./dist/store.cjs"
     }
   },
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "scripts": {
     "build": "vite build",
     "test": "vitest run",

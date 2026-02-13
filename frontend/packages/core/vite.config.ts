@@ -7,14 +7,22 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: {
-        index: resolve(__dirname, 'src/index.ts'),
-        connection: resolve(__dirname, 'src/connection/index.ts'),
-        store: resolve(__dirname, 'src/store/index.ts'),
-      },
+      // Single entry point for UMD compatibility
+      entry: resolve(__dirname, 'src/index.ts'),
       name: 'ControlClaudeCodeCore',
-      formats: ['es', 'cjs'],
-      fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
+      formats: ['es', 'cjs', 'umd'],
+      fileName: (format) => {
+        switch (format) {
+          case 'es':
+            return 'index.js'
+          case 'cjs':
+            return 'index.cjs'
+          case 'umd':
+            return 'index.umd.js'
+          default:
+            return `index.${format}.js`
+        }
+      },
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'zustand'],
@@ -28,6 +36,7 @@ export default defineConfig({
     },
     outDir: 'dist',
     emptyOutDir: true,
+    sourcemap: true,
   },
   test: {
     globals: true,
