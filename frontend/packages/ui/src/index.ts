@@ -50,12 +50,15 @@ export {
   usePermissionDecision,
   usePermissionMode,
   useSlashCommands,
+  useCommandHistory,
   type UseAutoScrollOptions,
   type AutoScrollState,
   type UsePermissionDecisionReturn,
   type UsePermissionModeReturn,
   type SlashCommand,
   type UseSlashCommandsReturn,
+  type CommandHistoryItem,
+  type UseCommandHistoryReturn,
 } from './hooks'
 
 // Utils
