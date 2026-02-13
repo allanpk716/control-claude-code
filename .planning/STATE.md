@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 10 of 10 (Session Management & Packaging) - In Progress
-Plan: 4 of 6 complete (10-04 just completed)
+Plan: 5 of 6 complete (10-05 just completed)
 Status: In progress
-Last activity: 2026-02-13 - Completed 10-04-PLAN.md (Dual UMD + ESM Build Configuration)
+Last activity: 2026-02-13 - Completed 10-05-PLAN.md (CSS Isolation & Theming)
 
 Progress: [████████████████████] 98%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 47
-- Average duration: 5.3 min
+- Total plans completed: 48
+- Average duration: 5.2 min
 - Total execution time: 4.2 hours
 
 **By Phase:**
@@ -36,11 +36,11 @@ Progress: [████████████████████] 98%
 | 07    | 4     | 4        | 4     | 5.3 min  |
 | 08    | 4     | 4        | 4     | 4.0 min  |
 | 09    | 6     | 6        | 6     | 5.8 min  |
-| 10    | 4     | 4        | 6     | 8.3 min  |
+| 10    | 5     | 5        | 6     | 7.4 min  |
 
 **Recent Trend:**
-- Last 4 plans: 10-04 (15 min), 10-02 (6 min), 10-01 (6 min), 09-06 (4 min)
-- Trend: Dual UMD + ESM build configuration with CSS Modules
+- Last 4 plans: 10-05 (3 min), 10-04 (15 min), 10-02 (6 min), 10-01 (6 min)
+- Trend: CSS theming with dark mode support
 
 *Updated after each plan completion*
 
@@ -110,6 +110,9 @@ Recent decisions affecting current work:
 - [10-04]: Single entry point for core package to support UMD (sacrificed multi-entry for UMD compatibility)
 - [10-04]: CSS Modules with ccc_ prefix for scoped class names
 - [10-04]: UMD global variables: ControlClaudeCodeCore, ControlClaudeCodeUI
+- [10-05]: Tailwind preflight: false to avoid base style conflicts with host application
+- [10-05]: CSS variables integrated with Tailwind via theme.extend.colors
+- [10-05]: Dark mode via .dark class selector pattern
 
 ### Pending Todos
 
@@ -122,6 +125,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-13
-Current activity: Completed 10-04-PLAN.md (Dual UMD + ESM Build Configuration)
+Current activity: Completed 10-05-PLAN.md (CSS Isolation & Theming)
 Resume file: None
-Next plan: 10-05 - Theme System
+Next plan: 10-06 - Package Export & Documentation
