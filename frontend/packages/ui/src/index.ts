@@ -70,6 +70,7 @@ export {
   usePermissionMode,
   useSlashCommands,
   useCommandHistory,
+  useSessions,
   type UseAutoScrollOptions,
   type AutoScrollState,
   type UsePermissionDecisionReturn,
@@ -78,6 +79,8 @@ export {
   type UseSlashCommandsReturn,
   type CommandHistoryItem,
   type UseCommandHistoryReturn,
+  type UseSessionsReturn,
+  type PathValidationResult,
 } from './hooks'
 
 // Utils
