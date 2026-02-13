@@ -16,6 +16,7 @@ export {
   FormatToolbar,
   ChatInterface,
   PermissionRequestCard,
+  CommandOutput,
   type ChatContainerProps,
   type MessageListProps,
   type MessageItemProps,
@@ -26,6 +27,7 @@ export {
   type FormatToolbarProps,
   type ChatInterfaceProps,
   type PermissionRequestCardProps,
+  type CommandOutputProps,
 } from './components/chat'
 
 // Dialogs
@@ -52,6 +54,9 @@ export {
   type UsePermissionDecisionReturn,
   type UsePermissionModeReturn,
 } from './hooks'
+
+// Utils
+export { ansiToHtml } from './utils'
 
 // App component
 export { App } from './App'
