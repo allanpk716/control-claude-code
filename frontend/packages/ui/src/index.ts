@@ -90,4 +90,6 @@ export { ansiToHtml } from './utils'
 export { App } from './App'
 
 // Styles (for consumers to import)
+// Import order: globals.css (includes themes.css) -> markdown.css
+import './styles/globals.css'
 import './styles/markdown.css'
