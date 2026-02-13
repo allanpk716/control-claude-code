@@ -12,6 +12,7 @@ import { MessageActions } from './MessageActions'
 import { NetworkStatus } from '../feedback'
 import { PermissionModeSelector } from '../toolbar/PermissionModeSelector'
 import { PermissionRequestCard } from './PermissionRequestCard'
+import { RunningCommandsList } from './RunningCommandsList'
 import { useStopGeneration } from '../../hooks/useStopGeneration'
 import { usePermissionDecision } from '../../hooks/usePermissionDecision'
 
@@ -121,6 +122,32 @@ export function ChatInterface({
 
   const isStreaming = streamingMessageId !== null
 
+  // Shell command execution
+  const sendExecuteCommand = useCallback(
+    (commandId: string, command: string) => {
+      if (status !== 'connected') {
+        toast.error('Not connected to server')
+        return
+      }
+      manager?.send({
+        type: 'execute_command',
+        payload: { commandId, command },
+      })
+    },
+    [status, manager]
+  )
+
+  // Shell command termination
+  const sendTerminateCommand = useCallback(
+    (commandId: string) => {
+      manager?.send({
+        type: 'terminate_command',
+        payload: { commandId },
+      })
+    },
+    [manager]
+  )
+
   // Ctrl+P shortcut for permission mode selector
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -157,17 +184,29 @@ export function ChatInterface({
               onStop={() => requestStop()}
               isStreaming={isStreaming}
               placeholder="Type a message to Claude..."
+              sendExecuteCommand={sendExecuteCommand}
             />
           }
           footerSlot={
             currentRequest ? (
-              <PermissionRequestCard
-                request={currentRequest}
-                queueCount={queueCount}
-                onApprove={approve}
-                onReject={reject}
+              <>
+                <RunningCommandsList
+                  className="border-b"
+                  onTerminate={sendTerminateCommand}
+                />
+                <PermissionRequestCard
+                  request={currentRequest}
+                  queueCount={queueCount}
+                  onApprove={approve}
+                  onReject={reject}
+                />
+              </>
+            ) : (
+              <RunningCommandsList
+                className="border-b"
+                onTerminate={sendTerminateCommand}
               />
-            ) : undefined
+            )
           }
         />
       </div>
