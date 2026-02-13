@@ -19,12 +19,15 @@ export const WSMessageType = {
   ApproveRequest: 'approve_request',
   Pong: 'pong',
   SyncRequest: 'sync_request',
+  ExecuteCommand: 'execute_command',
+  TerminateCommand: 'terminate_command',
 
   // Server -> Client
   AIResponse: 'ai_response',
   PermissionRequest: 'permission_request',
   StateChange: 'state_change',
   CommandOutput: 'command_output',
+  CommandStart: 'command_start',
   Ping: 'ping',
   SyncMessages: 'sync_messages',
   Error: 'error',
@@ -150,10 +153,42 @@ export interface StateChangePayload {
  * Payload for command execution output.
  */
 export interface CommandOutputPayload {
+  /** ID of the command producing this output */
+  commandId: string
   /** Command output text */
   output: string
   /** Whether the command has finished */
   isComplete: boolean
+  /** Exit code (only when isComplete is true) */
+  exitCode?: number
+}
+
+/**
+ * Payload for executing a shell command.
+ */
+export interface ExecuteCommandPayload {
+  /** Unique identifier for this command execution */
+  commandId: string
+  /** Shell command to execute */
+  command: string
+}
+
+/**
+ * Payload for terminating a running command.
+ */
+export interface TerminateCommandPayload {
+  /** ID of the command to terminate */
+  commandId: string
+}
+
+/**
+ * Payload for command start notification.
+ */
+export interface CommandStartPayload {
+  /** Unique identifier for this command */
+  commandId: string
+  /** Command being executed */
+  command: string
 }
 
 /**

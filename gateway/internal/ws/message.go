@@ -26,6 +26,10 @@ const (
 	WSMsgPong WSMessageType = "pong"
 	// WSMsgSyncRequest is sent by client to request message sync after reconnection
 	WSMsgSyncRequest WSMessageType = "sync_request"
+	// WSMsgExecuteCommand is sent when user wants to execute a shell command
+	WSMsgExecuteCommand WSMessageType = "execute_command"
+	// WSMsgTerminateCommand is sent when user wants to terminate a running command
+	WSMsgTerminateCommand WSMessageType = "terminate_command"
 
 	// Server -> Client message types
 
@@ -37,6 +41,8 @@ const (
 	WSMsgStateChange WSMessageType = "state_change"
 	// WSMsgCommandOutput is sent for command execution output
 	WSMsgCommandOutput WSMessageType = "command_output"
+	// WSMsgCommandStart is sent when a command starts executing
+	WSMsgCommandStart WSMessageType = "command_start"
 	// WSMsgPing is a server-initiated ping for connection health check
 	WSMsgPing WSMessageType = "ping"
 	// WSMsgSyncMessages is sent in response to sync_request
@@ -134,10 +140,36 @@ type StateChangePayload struct {
 
 // CommandOutputPayload is sent for command execution output.
 type CommandOutputPayload struct {
+	// CommandID is the ID of the command producing this output
+	CommandID string `json:"commandId"`
 	// Output is the command output text
 	Output string `json:"output"`
 	// IsComplete indicates if the command has finished
 	IsComplete bool `json:"isComplete"`
+	// ExitCode is the command's exit code (only when IsComplete is true)
+	ExitCode int `json:"exitCode,omitempty"`
+}
+
+// ExecuteCommandPayload is sent to execute a shell command.
+type ExecuteCommandPayload struct {
+	// CommandID is a unique identifier for this command execution
+	CommandID string `json:"commandId"`
+	// Command is the shell command to execute
+	Command string `json:"command"`
+}
+
+// TerminateCommandPayload is sent to terminate a running command.
+type TerminateCommandPayload struct {
+	// CommandID is the ID of the command to terminate
+	CommandID string `json:"commandId"`
+}
+
+// CommandStartPayload is sent when a command starts.
+type CommandStartPayload struct {
+	// CommandID is the unique identifier for this command
+	CommandID string `json:"commandId"`
+	// Command is the command being executed
+	Command string `json:"command"`
 }
 
 // SyncMessagesPayload is sent in response to sync_request.
