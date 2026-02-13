@@ -3,21 +3,7 @@ import { CollapsibleMessage } from './CollapsibleMessage'
 import { MessageActions } from './MessageActions'
 import { MessageStatus, type MessageSendStatus } from './MessageStatus'
 import { CommandOutput } from './CommandOutput'
-import type { CommandOutputPayload } from '@control-claude-code/core'
-
-export interface Message {
-  id: string
-  type: 'user' | 'ai' | 'system' | 'command'
-  content: string
-  timestamp: number
-  isStreaming?: boolean
-  messageId?: string
-  // Command-specific fields
-  command?: string
-  commandOutputs?: CommandOutputPayload[]
-  isCommandComplete?: boolean
-  exitCode?: number
-}
+import type { Message } from '@control-claude-code/core'
 
 export interface MessageItemProps {
   /** Message data */
