@@ -103,6 +103,9 @@ Recent decisions affecting current work:
 - [10-01]: Hover-reveal pattern for action buttons to reduce visual noise
 - [10-01]: formatRelativeTime utility for human-readable timestamps (e.g., "2 hours ago")
 - [10-01]: Conditional prop spreading for optional callbacks to satisfy exactOptionalPropertyTypes
+- [10-03]: useSessions hook integrates REST API with Zustand store for real-time updates
+- [10-03]: session_list_update WebSocket message type for broadcasting session state changes
+- [10-03]: startSession as optimistic update only - actual restart requires gateway support
 - [10-04]: Custom Vite plugin to skip esbuild transpile for UMD format (Vite 6 workaround for Shiki large JSON data)
 - [10-04]: Single entry point for core package to support UMD (sacrificed multi-entry for UMD compatibility)
 - [10-04]: CSS Modules with ccc_ prefix for scoped class names
