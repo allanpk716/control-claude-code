@@ -2,14 +2,21 @@ import { StreamingMarkdownRenderer } from '../markdown'
 import { CollapsibleMessage } from './CollapsibleMessage'
 import { MessageActions } from './MessageActions'
 import { MessageStatus, type MessageSendStatus } from './MessageStatus'
+import { CommandOutput } from './CommandOutput'
+import type { CommandOutputPayload } from '@control-claude-code/core'
 
 export interface Message {
   id: string
-  type: 'user' | 'ai' | 'system'
+  type: 'user' | 'ai' | 'system' | 'command'
   content: string
   timestamp: number
   isStreaming?: boolean
   messageId?: string
+  // Command-specific fields
+  command?: string
+  commandOutputs?: CommandOutputPayload[]
+  isCommandComplete?: boolean
+  exitCode?: number
 }
 
 export interface MessageItemProps {
@@ -41,6 +48,21 @@ export function MessageItem({
 }: MessageItemProps) {
   const isUser = message.type === 'user'
   const isSystem = message.type === 'system'
+  const isCommand = message.type === 'command'
+
+  // Command messages use CommandOutput component
+  if (isCommand) {
+    return (
+      <div className={`my-2 ${className ?? ''}`}>
+        <CommandOutput
+          command={message.command ?? ''}
+          outputs={message.commandOutputs ?? []}
+          isComplete={message.isCommandComplete ?? true}
+          exitCode={message.exitCode}
+        />
+      </div>
+    )
+  }
 
   // System messages get muted styling
   if (isSystem) {
