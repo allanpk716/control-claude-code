@@ -5,6 +5,7 @@ import type { ConnectionSlice } from './connectionSlice'
 import type { SessionSlice, SessionState } from './sessionSlice'
 import type { MessagesSlice, Message } from './messagesSlice'
 import type { PermissionsSlice } from './permissionsSlice'
+import type { CommandsSlice } from './commandsSlice'
 import { createConnectionSlice } from './connectionSlice'
 import { createSessionSlice } from './sessionSlice'
 import { createMessagesSlice, wsMessageToStoreMessage } from './messagesSlice'
@@ -12,17 +13,23 @@ import {
   createPermissionsSlice,
   wsMessageToPermissionRequest,
 } from './permissionsSlice'
+import {
+  createCommandsSlice,
+  wsMessageToCommandStart,
+  wsMessageToCommandOutput,
+} from './commandsSlice'
 import type { ConnectionManager, ConnectionEvent } from '../connection'
-import type { WSMessage } from '../types/messages'
+import type { WSMessage, CommandOutputPayload, CommandStartPayload } from '../types/messages'
 
 // Initial states for reset
 import { initialConnectionState } from './connectionSlice'
 import { initialSessionState } from './sessionSlice'
 import { initialMessagesState } from './messagesSlice'
 import { initialPermissionsState } from './permissionsSlice'
+import { initialCommandsState } from './commandsSlice'
 
 // Combined store type
-export type BoundStore = ConnectionSlice & SessionSlice & MessagesSlice & PermissionsSlice
+export type BoundStore = ConnectionSlice & SessionSlice & MessagesSlice & PermissionsSlice & CommandsSlice
 
 // Combined initial state for reset
 const initialState = {
@@ -30,6 +37,7 @@ const initialState = {
   ...initialSessionState,
   ...initialMessagesState,
   ...initialPermissionsState,
+  ...initialCommandsState,
 }
 
 // Create combined store with devtools
@@ -40,6 +48,7 @@ export const useStore = create<BoundStore>()(
       ...createSessionSlice(...args),
       ...createMessagesSlice(...args),
       ...createPermissionsSlice(...args),
+      ...createCommandsSlice(...args),
       // Override reset to reset all slices
       reset: () => args[0](initialState),
     }),
@@ -55,9 +64,10 @@ export type { ConnectionState, ConnectionActions, ConnectionSlice } from './conn
 export type { SessionState, SessionInfo, SessionStateData, SessionActions, SessionSlice } from './sessionSlice'
 export type { Message, MessagesStateData, MessagesActions, MessagesSlice } from './messagesSlice'
 export type { PermissionMode, PermissionRequest, PermissionsStateData, PermissionsActions, PermissionsSlice } from './permissionsSlice'
+export type { RunningCommand, CompletedCommand, CommandsStateData, CommandsActions, CommandsSlice } from './commandsSlice'
 
 // Export helpers
-export { wsMessageToStoreMessage, wsMessageToPermissionRequest }
+export { wsMessageToStoreMessage, wsMessageToPermissionRequest, wsMessageToCommandStart, wsMessageToCommandOutput }
 
 /**
  * Hook to get connection state
@@ -114,6 +124,23 @@ export function usePermissions() {
       setMode: state.setMode,
       addPermissionRequest: state.addPermissionRequest,
       removePermissionRequest: state.removePermissionRequest,
+    }))
+  )
+}
+
+/**
+ * Hook to get commands state
+ */
+export function useCommands() {
+  return useStore(
+    useShallow((state) => ({
+      runningCommands: state.runningCommands,
+      completedCommands: state.completedCommands,
+      startCommand: state.startCommand,
+      appendCommandOutput: state.appendCommandOutput,
+      completeCommand: state.completeCommand,
+      terminateCommand: state.terminateCommand,
+      clearCommands: state.clearCommands,
     }))
   )
 }
@@ -205,6 +232,22 @@ export function connectStoreToManager(manager: ConnectionManager): () => void {
       case 'error': {
         const payload = message.payload as { message: string }
         store.setError(payload.message)
+        break
+      }
+
+      case 'command_start': {
+        const payload = message.payload as CommandStartPayload
+        store.startCommand(payload.commandId, payload.command)
+        break
+      }
+
+      case 'command_output': {
+        const payload = message.payload as CommandOutputPayload
+        if (payload.isComplete) {
+          store.completeCommand(payload.commandId, payload.exitCode ?? 0)
+        } else {
+          store.appendCommandOutput(payload.commandId, payload)
+        }
         break
       }
 
