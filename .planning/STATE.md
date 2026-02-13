@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 9 of 10 (Command Execution & Slash Commands) - Complete
-Plan: 4 of 5 complete (09-04 just completed)
-Status: Plan complete
-Last activity: 2026-02-13 - Completed 09-04-PLAN.md (Slash Command Menu)
+Plan: 6 of 6 complete (09-06 just completed)
+Status: Phase complete
+Last activity: 2026-02-13 - Completed 09-06-PLAN.md (Command Output in Message List)
 
-Progress: [██████████████████░] 92%
+Progress: [███████████████████] 95%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 42
-- Average duration: 5.3 min
-- Total execution time: 3.7 hours
+- Total plans completed: 43
+- Average duration: 5.2 min
+- Total execution time: 3.8 hours
 
 **By Phase:**
 
@@ -35,11 +35,11 @@ Progress: [██████████████████░] 92%
 | 06    | 3     | 3        | 3     | 4.0 min  |
 | 07    | 4     | 4        | 4     | 5.3 min  |
 | 08    | 4     | 4        | 4     | 4.0 min  |
-| 09    | 5     | 5        | 5     | 6.0 min  |
+| 09    | 6     | 6        | 6     | 5.8 min  |
 
 **Recent Trend:**
-- Last 4 plans: 09-04 (16 min), 09-05 (14 min), 09-02 (3 min), 09-03 (3 min)
-- Trend: Slash command autocomplete with fuzzy matching and keyboard navigation
+- Last 4 plans: 09-06 (4 min), 09-04 (16 min), 09-05 (14 min), 09-02 (3 min)
+- Trend: Command output streaming to message list with dual state tracking
 
 *Updated after each plan completion*
 
@@ -95,6 +95,8 @@ Recent decisions affecting current work:
 - [09-04]: fuse.js threshold 0.4 with ignoreLocation for fuzzy matching
 - [09-05]: cmd.exe on Windows for shell command execution (not sh -c)
 - [09-05]: Inline SVG for icons to avoid external dependencies
+- [09-06]: Dual tracking pattern - runningCommands for termination UI, command messages for chat display
+- [09-06]: Import Message type from core store for type consistency across application
 
 ### Pending Todos
 
@@ -107,6 +109,6 @@ None
 ## Session Continuity
 
 Last session: 2026-02-13
-Current activity: Completed 09-04-PLAN.md (Slash Command Menu)
+Current activity: Completed 09-06-PLAN.md (Command Output in Message List)
 Resume file: None
 Next phase: Phase 10 - Final Integration & Polish
