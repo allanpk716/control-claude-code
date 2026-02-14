@@ -60,7 +60,7 @@ export default defineConfig({
         assetFileNames: 'styles.[ext]',
       },
     },
-    outDir: '../../dist/ui',
+    outDir: 'dist',
     emptyOutDir: true,
     sourcemap: true,
     minify: false,
