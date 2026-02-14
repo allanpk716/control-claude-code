@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 7: Chat Interface** - Message input, conversation history, code highlighting
 - [x] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
 - [x] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
-- [ ] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
+- [x] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
 
 ## Phase Details
 
@@ -197,12 +197,12 @@ Plans:
 **Plans:** 6 plans
 
 Plans:
-- [ ] 10-01-PLAN.md — Session list components (SessionList, SessionItem, SessionStatusBadge, EmptySessionState)
-- [ ] 10-02-PLAN.md — Session creation form with DirectoryPicker (showDirectoryPicker + fallback)
-- [ ] 10-03-PLAN.md — useSessions hook for session CRUD operations via REST API
-- [ ] 10-04-PLAN.md — Vite library mode UMD + ESM configuration, React externalized
-- [ ] 10-05-PLAN.md — CSS Modules + themes.css for style isolation
-- [ ] 10-06-PLAN.md — Integration smoke test (third-party app import verification)
+- [x] 10-01-PLAN.md — Session list components (SessionList, SessionItem, SessionStatusBadge, EmptySessionState)
+- [x] 10-02-PLAN.md — Session creation form with DirectoryPicker (showDirectoryPicker + fallback)
+- [x] 10-03-PLAN.md — useSessions hook for session CRUD operations via REST API
+- [x] 10-04-PLAN.md — Vite library mode UMD + ESM configuration, React externalized
+- [x] 10-05-PLAN.md — CSS Modules + themes.css for style isolation
+- [x] 10-06-PLAN.md — Integration smoke test (third-party app import verification)
 
 ## Progress
 
@@ -220,8 +220,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 7. Chat Interface | 4/4 | Complete | 2026-02-12 |
 | 8. Permission System | 4/4 | Complete | 2026-02-13 |
 | 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
-| 10. Session Management & Packaging | 0/6 | Not started | - |
+| 10. Session Management & Packaging | 6/6 | Complete | 2026-02-14 |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-13 (Phase 10 planned)*
+*Last updated: 2026-02-14 (Phase 10 complete - Milestone v1.0 done)*
