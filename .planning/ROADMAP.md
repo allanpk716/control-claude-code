@@ -253,9 +253,9 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 8. Permission System | 4/4 | Complete | 2026-02-13 |
 | 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
 | 10. Session Management & Packaging | 6/6 | Complete | 2026-02-14 |
-| 11. WebSocket Connection Fix | 0/1 | Pending | - |
-| 12. Command & Session Integration Fix | 0/3 | Pending | - |
+| 11. WebSocket Connection Fix | 1/1 | Complete | 2026-02-14 |
+| 12. Command & Session Integration Fix | 0/3 | Planned | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-14 (Gap closure phases 11-12 added)*
+*Last updated: 2026-02-14 (Phase 12 plans created)*
