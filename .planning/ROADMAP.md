@@ -22,6 +22,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
 - [x] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
 - [x] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
+- [ ] **Phase 11: WebSocket Connection Fix** - Fix frontend-backend WebSocket URL path mismatch (Gap Closure)
+- [ ] **Phase 12: Command & Session Integration Fix** - Connect command execution callbacks and session restart API (Gap Closure)
 
 ## Phase Details
 
@@ -204,10 +206,40 @@ Plans:
 - [x] 10-05-PLAN.md — CSS Modules + themes.css for style isolation
 - [x] 10-06-PLAN.md — Integration smoke test (third-party app import verification)
 
+### Phase 11: WebSocket Connection Fix
+**Goal**: Fix the WebSocket URL path mismatch between frontend and backend to restore real-time communication
+**Depends on**: Phase 5, Phase 3
+**Gap Closure**: WS-01, WebSocket connection flow, chat interaction flow, permission decision flow
+**Success Criteria** (what must be TRUE):
+  1. Frontend constructs WebSocket URL that matches backend route: `/api/v1/sessions/{id}/ws`
+  2. WebSocket connection establishes successfully when user opens chat interface
+  3. Real-time AI responses, permission requests, and command output flow through WebSocket
+  4. Connection state (connecting, connected, disconnected, reconnecting) reflects actual connection status
+**Plans:** 1 plan
+
+Plans:
+- [ ] 11-01-PLAN.md — Fix ConnectionManager WebSocket URL construction to match backend route
+
+### Phase 12: Command & Session Integration Fix
+**Goal**: Connect command execution callbacks to CommandExecutor and wire session restart to backend API
+**Depends on**: Phase 9, Phase 10, Phase 2
+**Gap Closure**: CMD-01, CMD-02, CMD-03, SESS-03, command execution flow, session restart flow
+**Success Criteria** (what must be TRUE):
+  1. User can execute shell commands in session working directory and see real-time output
+  2. User can terminate running commands mid-execution
+  3. User can restart a stopped session from the UI and the session actually restarts on the backend
+  4. Command execution chain is complete: MessageRouter → Session → CommandExecutor
+**Plans:** 3 plans
+
+Plans:
+- [ ] 12-01-PLAN.md — Connect MessageRouter command callbacks to Session methods
+- [ ] 12-02-PLAN.md — Integrate CommandExecutor into Session struct with process lifecycle
+- [ ] 12-03-PLAN.md — Wire useSessions.startSession to backend restart API endpoint
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -221,7 +253,9 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 8. Permission System | 4/4 | Complete | 2026-02-13 |
 | 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
 | 10. Session Management & Packaging | 6/6 | Complete | 2026-02-14 |
+| 11. WebSocket Connection Fix | 0/1 | Pending | - |
+| 12. Command & Session Integration Fix | 0/3 | Pending | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-14 (Phase 10 complete - Milestone v1.0 done)*
+*Last updated: 2026-02-14 (Gap closure phases 11-12 added)*
