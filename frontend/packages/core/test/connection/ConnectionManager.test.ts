@@ -77,7 +77,7 @@ describe('ConnectionManager', () => {
       manager.connect()
 
       // The mock WebSocket captures the URL
-      // In real browser, URL would be: ws://localhost:8080/ws/sessions/test-session-id
+      // In real browser, URL would be: ws://localhost:8080/api/v1/sessions/test-session-id/ws
     })
 
     it('should include token in URL when provided', () => {
