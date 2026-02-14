@@ -134,8 +134,8 @@ export class ConnectionManager {
   // Private methods
 
   private buildWsUrl(): string {
-    // WebSocket endpoint: /ws/sessions/{sessionId}
-    let url = `${this.baseUrl}/ws/sessions/${this.sessionId}`
+    // WebSocket endpoint matches backend route: /api/v1/sessions/{sessionId}/ws
+    let url = `${this.baseUrl}/api/v1/sessions/${this.sessionId}/ws`
 
     // Add token as query parameter if provided (browser WebSocket limitation)
     if (this.token) {
