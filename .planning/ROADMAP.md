@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 8: Permission System** - Permission request UI and mode switching, wired to gateway
 - [x] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
 - [x] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
-- [ ] **Phase 11: WebSocket Connection Fix** - Fix frontend-backend WebSocket URL path mismatch (Gap Closure)
+- [x] **Phase 11: WebSocket Connection Fix** - Fix frontend-backend WebSocket URL path mismatch (Gap Closure)
 - [ ] **Phase 12: Command & Session Integration Fix** - Connect command execution callbacks and session restart API (Gap Closure)
 
 ## Phase Details
@@ -218,7 +218,7 @@ Plans:
 **Plans:** 1 plan
 
 Plans:
-- [ ] 11-01-PLAN.md — Fix ConnectionManager WebSocket URL construction to match backend route
+- [x] 11-01-PLAN.md — Fix ConnectionManager WebSocket URL construction to match backend route
 
 ### Phase 12: Command & Session Integration Fix
 **Goal**: Connect command execution callbacks to CommandExecutor and wire session restart to backend API
