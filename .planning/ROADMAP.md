@@ -23,7 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
 - [x] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
 - [x] **Phase 11: WebSocket Connection Fix** - Fix frontend-backend WebSocket URL path mismatch (Gap Closure)
-- [ ] **Phase 12: Command & Session Integration Fix** - Connect command execution callbacks and session restart API (Gap Closure)
+- [ ] **Phase 12: Command & Session Integration Fix** - Connect command execution, FIFO queue, and session restart API (Gap Closure)
 
 ## Phase Details
 
@@ -221,20 +221,24 @@ Plans:
 - [x] 11-01-PLAN.md — Fix ConnectionManager WebSocket URL construction to match backend route
 
 ### Phase 12: Command & Session Integration Fix
-**Goal**: Connect command execution callbacks to CommandExecutor and wire session restart to backend API
+**Goal**: Connect command execution callbacks to CommandExecutor, implement FIFO command queue, and wire session restart to backend API
 **Depends on**: Phase 9, Phase 10, Phase 2
 **Gap Closure**: CMD-01, CMD-02, CMD-03, SESS-03, command execution flow, session restart flow
 **Success Criteria** (what must be TRUE):
   1. User can execute shell commands in session working directory and see real-time output
   2. User can terminate running commands mid-execution
-  3. User can restart a stopped session from the UI and the session actually restarts on the backend
-  4. Command execution chain is complete: MessageRouter → Session → CommandExecutor
-**Plans:** 3 plans
+  3. When a command is running, new commands are added to a FIFO queue
+  4. User can see queued commands and cancel them before execution
+  5. User can restart a stopped session from the UI and the session restarts with clean state
+  6. Session restart terminates running commands and clears command history
+  7. Command execution chain is complete: MessageRouter → Session → CommandExecutor
+**Plans:** 4 plans
 
 Plans:
 - [ ] 12-01-PLAN.md — Connect MessageRouter command callbacks to Session methods
-- [ ] 12-02-PLAN.md — Integrate CommandExecutor into Session struct with process lifecycle
-- [ ] 12-03-PLAN.md — Wire useSessions.startSession to backend restart API endpoint
+- [ ] 12-02-PLAN.md — Integrate CommandExecutor with FIFO command queue management
+- [ ] 12-03-PLAN.md — Wire session restart API with command termination and history clearing
+- [ ] 12-04-PLAN.md — Frontend CommandQueue UI component with cancel functionality
 
 ## Progress
 
@@ -254,8 +258,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
 | 10. Session Management & Packaging | 6/6 | Complete | 2026-02-14 |
 | 11. WebSocket Connection Fix | 1/1 | Complete | 2026-02-14 |
-| 12. Command & Session Integration Fix | 0/3 | Planned | - |
+| 12. Command & Session Integration Fix | 0/4 | Planned | - |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-14 (Phase 12 plans created)*
+*Last updated: 2026-02-14 (Phase 12 plans revised with command queue)*
