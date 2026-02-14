@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 10 — Session Management & Packaging
+**Current focus:** Phase 10 — Session Management & Packaging (COMPLETE)
 
 ## Current Position
 
-Phase: 10 of 10 (Session Management & Packaging) - In Progress
-Plan: 5 of 6 complete (10-05 just completed)
-Status: In progress
-Last activity: 2026-02-13 - Completed 10-05-PLAN.md (CSS Isolation & Theming)
+Phase: 10 of 10 (Session Management & Packaging) - Complete
+Plan: 6 of 6 complete (10-06 just completed)
+Status: Phase complete
+Last activity: 2026-02-14 - Completed 10-06-PLAN.md (Integration Smoke Test)
 
-Progress: [████████████████████] 98%
+Progress: [████████████████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 48
-- Average duration: 5.2 min
-- Total execution time: 4.2 hours
+- Total plans completed: 49
+- Average duration: 5.3 min
+- Total execution time: 4.3 hours
 
 **By Phase:**
 
@@ -36,11 +36,11 @@ Progress: [████████████████████] 98%
 | 07    | 4     | 4        | 4     | 5.3 min  |
 | 08    | 4     | 4        | 4     | 4.0 min  |
 | 09    | 6     | 6        | 6     | 5.8 min  |
-| 10    | 5     | 5        | 6     | 7.4 min  |
+| 10    | 6     | 6        | 6     | 7.5 min  |
 
 **Recent Trend:**
-- Last 4 plans: 10-05 (3 min), 10-04 (15 min), 10-02 (6 min), 10-01 (6 min)
-- Trend: CSS theming with dark mode support
+- Last 4 plans: 10-06 (8 min), 10-05 (3 min), 10-04 (15 min), 10-02 (6 min)
+- Trend: Integration testing with third-party app verification
 
 *Updated after each plan completion*
 
@@ -113,18 +113,36 @@ Recent decisions affecting current work:
 - [10-05]: Tailwind preflight: false to avoid base style conflicts with host application
 - [10-05]: CSS variables integrated with Tailwind via theme.extend.colors
 - [10-05]: Dark mode via .dark class selector pattern
+- [10-06]: vite.config.ts outDir must be 'dist' to match package.json exports configuration
 
 ### Pending Todos
 
-None
+None - all phases complete.
 
 ### Blockers/Concerns
 
-None
+None - project complete.
 
 ## Session Continuity
 
-Last session: 2026-02-13
-Current activity: Completed 10-05-PLAN.md (CSS Isolation & Theming)
+Last session: 2026-02-14
+Current activity: Completed 10-06-PLAN.md (Integration Smoke Test)
 Resume file: None
-Next plan: 10-06 - Package Export & Documentation
+Next plan: None - All phases complete
+
+## Project Completion Summary
+
+All 10 phases of the Control Claude Code project have been completed:
+
+1. **Phase 01**: Gateway Foundation - Go gateway with WebSocket support
+2. **Phase 02**: REST API & Persistence - SQLite-backed session management
+3. **Phase 03**: WebSocket Communication - Real-time bidirectional messaging
+4. **Phase 04**: Permission System - Tool permission handling
+5. **Phase 05**: Message Streaming - SSE streaming implementation
+6. **Phase 06**: Streaming Renderer & Virtual Scroll - Markdown rendering with virtualization
+7. **Phase 07**: Input & UI Components - Chat interface components
+8. **Phase 08**: Permission UI - Permission dialogs and controls
+9. **Phase 09**: Command Execution & Slash Commands - Shell commands and slash menu
+10. **Phase 10**: Session Management & Packaging - Session list, UMD/ESM builds, CSS isolation, integration testing
+
+The library is now ready for third-party consumption via npm publish.
