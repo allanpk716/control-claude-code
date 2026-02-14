@@ -18,7 +18,6 @@ import (
 	"github.com/allanpk716/control-claude-code/gateway/internal/session"
 	"github.com/allanpk716/control-claude-code/gateway/internal/startup"
 	"github.com/allanpk716/control-claude-code/gateway/internal/store"
-	"github.com/go-chi/chi/v5"
 )
 
 const (
@@ -138,9 +137,8 @@ func main() {
 	handler.RegisterRoutes(r)
 
 	// Register auth routes (NOT protected by auth middleware - they have their own localhost check)
-	r.Route("/api/v1", func(r chi.Router) {
-		authHandler.RegisterRoutes(r)
-	})
+	// Auth routes are registered at /api/v1/auth (assumes handler.RegisterRoutes already created /api/v1)
+	authHandler.RegisterRoutes(r)
 
 	// Create HTTP server
 	server := &http.Server{
