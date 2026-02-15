@@ -346,6 +346,19 @@ func (m *SessionManager) TerminateCommand(sessionID string, commandID string) er
 	return nil
 }
 
+// CancelQueuedCommand cancels a queued command.
+func (m *SessionManager) CancelQueuedCommand(sessionID string, commandID string) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	return sess.CancelQueuedCommand(commandID)
+}
+
 // Abort aborts the current operation in a session.
 func (m *SessionManager) Abort(sessionID string) error {
 	m.mu.RLock()

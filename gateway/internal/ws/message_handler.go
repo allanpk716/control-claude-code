@@ -24,6 +24,8 @@ type MessageRouter struct {
 	executeCommand func(sessionID string, commandID string, command string) error
 	// terminateCommand is the callback to terminate a running command
 	terminateCommand func(sessionID string, commandID string) error
+	// cancelQueuedCommand is the callback to cancel a queued command
+	cancelQueuedCommand func(sessionID string, commandID string) error
 }
 
 // MessageHandlerFunc is the signature for message handler functions.
@@ -43,6 +45,13 @@ func WithExecuteCommand(fn func(sessionID string, commandID string, command stri
 func WithTerminateCommand(fn func(sessionID string, commandID string) error) MessageRouterOption {
 	return func(r *MessageRouter) {
 		r.terminateCommand = fn
+	}
+}
+
+// WithCancelQueuedCommand sets the cancel queued command callback.
+func WithCancelQueuedCommand(fn func(sessionID string, commandID string) error) MessageRouterOption {
+	return func(r *MessageRouter) {
+		r.cancelQueuedCommand = fn
 	}
 }
 
@@ -88,6 +97,7 @@ func (r *MessageRouter) registerHandlers() {
 	r.handlers[WSMsgPong] = r.handlePong
 	r.handlers[WSMsgExecuteCommand] = r.handleExecuteCommand
 	r.handlers[WSMsgTerminateCommand] = r.handleTerminateCommand
+	r.handlers[WSMsgCancelQueuedCommand] = r.handleCancelQueuedCommand
 }
 
 // HandleMessage routes an incoming message to the appropriate handler.
@@ -382,6 +392,37 @@ func (r *MessageRouter) handleTerminateCommand(payload json.RawMessage, clientID
 		if err := r.terminateCommand(r.sessionID, termPayload.CommandID); err != nil {
 			r.logger.Error("failed to terminate command", "error", err, "clientId", clientID)
 			r.sendErrorToClient(clientID, "TERMINATE_FAILED", "Failed to terminate command")
+			return
+		}
+	}
+}
+
+// handleCancelQueuedCommand handles cancel_queued_command from clients.
+// It cancels a command that is waiting in the queue.
+func (r *MessageRouter) handleCancelQueuedCommand(payload json.RawMessage, clientID string) {
+	var cancelPayload CancelQueuedCommandPayload
+	if err := json.Unmarshal(payload, &cancelPayload); err != nil {
+		r.logger.Warn("failed to parse cancel_queued_command payload", "error", err, "clientId", clientID)
+		r.sendErrorToClient(clientID, "PARSE_ERROR", "Failed to parse cancel_queued_command payload")
+		return
+	}
+
+	// Validate command ID is not empty
+	if cancelPayload.CommandID == "" {
+		r.logger.Warn("empty commandId in cancel_queued_command", "clientId", clientID)
+		r.sendErrorToClient(clientID, "EMPTY_COMMAND_ID", "commandId is required")
+		return
+	}
+
+	r.logger.Info("cancelling queued command",
+		"clientId", clientID,
+		"commandId", cancelPayload.CommandID)
+
+	// Cancel the queued command via callback
+	if r.cancelQueuedCommand != nil {
+		if err := r.cancelQueuedCommand(r.sessionID, cancelPayload.CommandID); err != nil {
+			r.logger.Error("failed to cancel queued command", "error", err, "clientId", clientID)
+			r.sendErrorToClient(clientID, "CANCEL_FAILED", "Failed to cancel queued command")
 			return
 		}
 	}

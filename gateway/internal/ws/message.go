@@ -30,6 +30,8 @@ const (
 	WSMsgExecuteCommand WSMessageType = "execute_command"
 	// WSMsgTerminateCommand is sent when user wants to terminate a running command
 	WSMsgTerminateCommand WSMessageType = "terminate_command"
+	// WSMsgCancelQueuedCommand is sent when user wants to cancel a queued command
+	WSMsgCancelQueuedCommand WSMessageType = "cancel_queued_command"
 
 	// Server -> Client message types
 
@@ -165,6 +167,12 @@ type ExecuteCommandPayload struct {
 // TerminateCommandPayload is sent to terminate a running command.
 type TerminateCommandPayload struct {
 	// CommandID is the ID of the command to terminate
+	CommandID string `json:"commandId"`
+}
+
+// CancelQueuedCommandPayload is sent to cancel a queued command.
+type CancelQueuedCommandPayload struct {
+	// CommandID is the ID of the queued command to cancel
 	CommandID string `json:"commandId"`
 }
 

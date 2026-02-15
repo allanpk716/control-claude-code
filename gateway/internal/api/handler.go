@@ -65,6 +65,9 @@ func NewHandler(
 					ws.WithTerminateCommand(func(sessionID string, commandID string) error {
 						return sm.TerminateCommand(sessionID, commandID)
 					}),
+					ws.WithCancelQueuedCommand(func(sessionID string, commandID string) error {
+						return sm.CancelQueuedCommand(sessionID, commandID)
+					}),
 				)
 
 				// Connect the router to the hub
