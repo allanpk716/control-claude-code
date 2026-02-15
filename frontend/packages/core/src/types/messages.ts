@@ -21,6 +21,7 @@ export const WSMessageType = {
   SyncRequest: 'sync_request',
   ExecuteCommand: 'execute_command',
   TerminateCommand: 'terminate_command',
+  CancelQueuedCommand: 'cancel_queued_command',
 
   // Server -> Client
   AIResponse: 'ai_response',
@@ -28,6 +29,7 @@ export const WSMessageType = {
   StateChange: 'state_change',
   CommandOutput: 'command_output',
   CommandStart: 'command_start',
+  CommandQueue: 'command_queue',
   Ping: 'ping',
   SyncMessages: 'sync_messages',
   Error: 'error',
@@ -180,6 +182,32 @@ export interface ExecuteCommandPayload {
 export interface TerminateCommandPayload {
   /** ID of the command to terminate */
   commandId: string
+}
+
+/**
+ * Payload for canceling a queued command.
+ */
+export interface CancelQueuedCommandPayload {
+  /** ID of the queued command to cancel */
+  commandId: string
+}
+
+/**
+ * Payload for command queue update notification.
+ */
+export interface CommandQueuePayload {
+  /** List of queued commands */
+  commands: QueuedCommandInfo[]
+}
+
+/**
+ * Information about a queued command.
+ */
+export interface QueuedCommandInfo {
+  /** Unique identifier for this queued command */
+  commandId: string
+  /** The command string */
+  command: string
 }
 
 /**

@@ -20,6 +20,7 @@ import {
 } from './commandsSlice'
 import type { ConnectionManager, ConnectionEvent } from '../connection'
 import type { WSMessage, CommandOutputPayload, CommandStartPayload, SessionListUpdatePayload } from '../types/messages'
+import type { QueuedCommand } from './commandsSlice'
 
 // Initial states for reset
 import { initialConnectionState } from './connectionSlice'
@@ -64,7 +65,7 @@ export type { ConnectionState, ConnectionActions, ConnectionSlice } from './conn
 export type { SessionState, SessionInfo, SessionStateData, SessionActions, SessionSlice } from './sessionSlice'
 export type { Message, MessagesStateData, MessagesActions, MessagesSlice } from './messagesSlice'
 export type { PermissionMode, PermissionRequest, PermissionsStateData, PermissionsActions, PermissionsSlice } from './permissionsSlice'
-export type { RunningCommand, CompletedCommand, CommandsStateData, CommandsActions, CommandsSlice } from './commandsSlice'
+export type { RunningCommand, CompletedCommand, QueuedCommand, CommandsStateData, CommandsActions, CommandsSlice } from './commandsSlice'
 
 // Export helpers
 export { wsMessageToStoreMessage, wsMessageToPermissionRequest, wsMessageToCommandStart, wsMessageToCommandOutput }
@@ -136,11 +137,14 @@ export function useCommands() {
     useShallow((state) => ({
       runningCommands: state.runningCommands,
       completedCommands: state.completedCommands,
+      queuedCommands: state.queuedCommands,
       startCommand: state.startCommand,
       appendCommandOutput: state.appendCommandOutput,
       completeCommand: state.completeCommand,
       terminateCommand: state.terminateCommand,
       clearCommands: state.clearCommands,
+      setQueuedCommands: state.setQueuedCommands,
+      clearQueuedCommands: state.clearQueuedCommands,
     }))
   )
 }
@@ -282,6 +286,14 @@ export function connectStoreToManager(manager: ConnectionManager): () => void {
           // Update message with new output chunk
           store.updateCommandMessage(payload.commandId, payload, false)
         }
+        break
+      }
+
+      case 'command_queue': {
+        // Handle command queue updates from gateway
+        // Payload: { commands: [{ commandId: string, command: string }] }
+        const payload = message.payload as { commands: QueuedCommand[] }
+        store.setQueuedCommands(payload.commands ?? [])
         break
       }
 
