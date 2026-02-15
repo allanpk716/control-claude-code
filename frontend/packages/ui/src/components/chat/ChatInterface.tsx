@@ -14,6 +14,7 @@ import { NetworkStatus } from '../feedback'
 import { PermissionModeSelector } from '../toolbar/PermissionModeSelector'
 import { PermissionRequestCard } from './PermissionRequestCard'
 import { RunningCommandsList } from './RunningCommandsList'
+import { CommandQueue } from './CommandQueue'
 import { useStopGeneration } from '../../hooks/useStopGeneration'
 import { usePermissionDecision } from '../../hooks/usePermissionDecision'
 
@@ -152,6 +153,17 @@ export function ChatInterface({
     [manager]
   )
 
+  // Cancel queued command
+  const sendCancelQueuedCommand = useCallback(
+    (commandId: string) => {
+      manager?.send({
+        type: 'cancel_queued_command',
+        payload: { commandId },
+      })
+    },
+    [manager]
+  )
+
   // Ctrl+P shortcut for permission mode selector
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -196,6 +208,10 @@ export function ChatInterface({
           footerSlot={
             currentRequest ? (
               <>
+                <CommandQueue
+                  className="border-b"
+                  onCancel={sendCancelQueuedCommand}
+                />
                 <RunningCommandsList
                   className="border-b"
                   onTerminate={sendTerminateCommand}
@@ -208,10 +224,16 @@ export function ChatInterface({
                 />
               </>
             ) : (
-              <RunningCommandsList
-                className="border-b"
-                onTerminate={sendTerminateCommand}
-              />
+              <>
+                <CommandQueue
+                  className="border-b"
+                  onCancel={sendCancelQueuedCommand}
+                />
+                <RunningCommandsList
+                  className="border-b"
+                  onTerminate={sendTerminateCommand}
+                />
+              </>
             )
           }
         />
