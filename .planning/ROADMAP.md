@@ -23,7 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 9: Command Execution & Slash Commands** - Shell command UI, slash command discovery, autocomplete
 - [x] **Phase 10: Session Management & Packaging** - Session list UI, UMD/ESM build, CSS isolation, integration verification
 - [x] **Phase 11: WebSocket Connection Fix** - Fix frontend-backend WebSocket URL path mismatch (Gap Closure)
-- [ ] **Phase 12: Command & Session Integration Fix** - Connect command execution, FIFO queue, and session restart API (Gap Closure)
+- [x] **Phase 12: Command & Session Integration Fix** - Connect command execution, FIFO queue, and session restart API (Gap Closure)
 
 ## Phase Details
 
@@ -235,10 +235,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 12-01-PLAN.md — Connect MessageRouter command callbacks to Session methods
-- [ ] 12-02-PLAN.md — Integrate CommandExecutor with FIFO command queue management
-- [ ] 12-03-PLAN.md — Wire session restart API with command termination and history clearing
-- [ ] 12-04-PLAN.md — Frontend CommandQueue UI component with cancel functionality
+- [x] 12-01-PLAN.md — Connect MessageRouter command callbacks to Session methods
+- [x] 12-02-PLAN.md — Integrate CommandExecutor with FIFO command queue management
+- [x] 12-03-PLAN.md — Wire session restart API with command termination and history clearing
+- [x] 12-04-PLAN.md — Frontend CommandQueue UI component with cancel functionality
 
 ## Progress
 
@@ -258,8 +258,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 9. Command Execution & Slash Commands | 6/6 | Complete | 2026-02-13 |
 | 10. Session Management & Packaging | 6/6 | Complete | 2026-02-14 |
 | 11. WebSocket Connection Fix | 1/1 | Complete | 2026-02-14 |
-| 12. Command & Session Integration Fix | 0/4 | Planned | - |
+| 12. Command & Session Integration Fix | 4/4 | Complete | 2026-02-15 |
 
 ---
 *Roadmap created: 2026-02-11*
-*Last updated: 2026-02-14 (Phase 12 plans revised with command queue)*
+*Last updated: 2026-02-15 (Phase 12 complete - all phases done)*
