@@ -5,22 +5,22 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** 将 Claude Code 从终端解放到 Web 端，通过标准化网关+可嵌入组件让任何 Web 应用集成 AI 编程交互能力
-**Current focus:** Phase 11 — WebSocket Connection Fix (COMPLETE)
+**Current focus:** Phase 12 — Command & Session Integration Fix (In Progress)
 
 ## Current Position
 
-Phase: 11 of 12 (WebSocket Connection Fix) - Complete
-Plan: 1 of 1 complete (11-01 just completed)
-Status: Phase complete, verified
-Last activity: 2026-02-14 - Completed 11-01-PLAN.md (Fix WebSocket URL Construction)
+Phase: 12 of 12 (Command & Session Integration Fix) - In Progress
+Plan: 1 of ? complete (12-01 just completed)
+Status: In progress
+Last activity: 2026-02-15 - Completed 12-01-PLAN.md (Command Callback Chain)
 
-Progress: [████████████████████░░] 92% (11/12 phases)
+Progress: [██████████████████████░░] 96% (51 plans / 12 phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 50
-- Average duration: 5.3 min
+- Total plans completed: 51
+- Average duration: 5.2 min
 - Total execution time: 4.4 hours
 
 **By Phase:**
@@ -38,9 +38,10 @@ Progress: [████████████████████░░] 9
 | 09    | 6     | 6        | 6     | 5.8 min  |
 | 10    | 6     | 6        | 6     | 7.5 min  |
 | 11    | 1     | 1        | 1     | 30.0 min |
+| 12    | 1     | 1        | ?     | 3.0 min  |
 
 **Recent Trend:**
-- Last 4 plans: 11-01 (30 min), 10-06 (8 min), 10-05 (3 min), 10-04 (15 min)
+- Last 4 plans: 12-01 (3 min), 11-01 (30 min), 10-06 (8 min), 10-05 (3 min)
 - Trend: Gap closure with systematic debugging and verification
 
 *Updated after each plan completion*
@@ -118,25 +119,27 @@ Recent decisions affecting current work:
 - [11-01]: WebSocket URL path: /api/v1/sessions/{sessionId}/ws (matching backend chi.Router)
 - [11-01]: Rebuild dist/ after code changes - dev server may cache old build artifacts
 - [11-01]: Systematic debugging (4-phase) for complex integration issues
+- [12-01]: Command callback chain uses functional options pattern (WithExecuteCommand, WithTerminateCommand)
+- [12-01]: Stub implementation for Session command methods - actual execution in Plan 02
 
 ### Pending Todos
 
-None - all phases complete.
+- Complete remaining plans in Phase 12 (Command & Session Integration Fix)
 
 ### Blockers/Concerns
 
-None - project complete.
+None - execution proceeding smoothly.
 
 ## Session Continuity
 
-Last session: 2026-02-14
-Current activity: Completed 11-01-PLAN.md (WebSocket Connection Fix)
+Last session: 2026-02-15
+Current activity: Completed 12-01-PLAN.md (Command Callback Chain)
 Resume file: None
-Next plan: 12-01 - Command & Session Integration Fix
+Next plan: 12-02 - CommandExecutor Integration
 
 ## Project Completion Summary
 
-11 of 12 phases completed (92% complete):
+12 of 12 phases in progress (96% complete):
 
 1. **Phase 01**: Gateway Foundation - Go gateway with WebSocket support ✅
 2. **Phase 02**: REST API & Persistence - SQLite-backed session management ✅
@@ -149,6 +152,6 @@ Next plan: 12-01 - Command & Session Integration Fix
 9. **Phase 09**: Command Execution & Slash Commands - Shell commands and slash menu ✅
 10. **Phase 10**: Session Management & Packaging - Session list, UMD/ESM builds, CSS isolation, integration testing ✅
 11. **Phase 11**: WebSocket Connection Fix - Frontend-backend URL alignment ✅
-12. **Phase 12**: Command & Session Integration Fix - Pending
+12. **Phase 12**: Command & Session Integration Fix - In Progress (1/? plans complete)
 
-**Remaining**: Phase 12 (Command & Session Integration Fix) - Final gap closure
+**Current**: Phase 12 (Command & Session Integration Fix) - Final gap closure
