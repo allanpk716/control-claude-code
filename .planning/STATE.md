@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 12 of 12 (Command & Session Integration Fix) - In Progress
-Plan: 1 of ? complete (12-01 just completed)
+Plan: 2 of ? complete (12-02 just completed)
 Status: In progress
-Last activity: 2026-02-15 - Completed 12-01-PLAN.md (Command Callback Chain)
+Last activity: 2026-02-15 - Completed 12-02-PLAN.md (CommandExecutor Integration)
 
-Progress: [██████████████████████░░] 96% (51 plans / 12 phases)
+Progress: [██████████████████████░░] 96% (52 plans / 12 phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 51
+- Total plans completed: 52
 - Average duration: 5.2 min
-- Total execution time: 4.4 hours
+- Total execution time: 4.5 hours
 
 **By Phase:**
 
@@ -38,10 +38,10 @@ Progress: [██████████████████████░
 | 09    | 6     | 6        | 6     | 5.8 min  |
 | 10    | 6     | 6        | 6     | 7.5 min  |
 | 11    | 1     | 1        | 1     | 30.0 min |
-| 12    | 1     | 1        | ?     | 3.0 min  |
+| 12    | 2     | 2        | ?     | 4.0 min  |
 
 **Recent Trend:**
-- Last 4 plans: 12-01 (3 min), 11-01 (30 min), 10-06 (8 min), 10-05 (3 min)
+- Last 4 plans: 12-02 (5 min), 12-01 (3 min), 11-01 (30 min), 10-06 (8 min)
 - Trend: Gap closure with systematic debugging and verification
 
 *Updated after each plan completion*
@@ -121,6 +121,10 @@ Recent decisions affecting current work:
 - [11-01]: Systematic debugging (4-phase) for complex integration issues
 - [12-01]: Command callback chain uses functional options pattern (WithExecuteCommand, WithTerminateCommand)
 - [12-01]: Stub implementation for Session command methods - actual execution in Plan 02
+- [12-02]: IsRunning("") returns true if ANY command is running (not just specific ID)
+- [12-02]: Command output uses handleCommandOutput callback for streaming to WebSocket
+- [12-02]: Queue state broadcast on every queue change (enqueue, dequeue, cancel)
+- [12-02]: processNextQueuedCommand runs in goroutine to avoid blocking completion callback
 
 ### Pending Todos
 
@@ -133,9 +137,9 @@ None - execution proceeding smoothly.
 ## Session Continuity
 
 Last session: 2026-02-15
-Current activity: Completed 12-01-PLAN.md (Command Callback Chain)
+Current activity: Completed 12-02-PLAN.md (CommandExecutor Integration)
 Resume file: None
-Next plan: 12-02 - CommandExecutor Integration
+Next plan: 12-03 - (if exists)
 
 ## Project Completion Summary
 
@@ -152,6 +156,6 @@ Next plan: 12-02 - CommandExecutor Integration
 9. **Phase 09**: Command Execution & Slash Commands - Shell commands and slash menu ✅
 10. **Phase 10**: Session Management & Packaging - Session list, UMD/ESM builds, CSS isolation, integration testing ✅
 11. **Phase 11**: WebSocket Connection Fix - Frontend-backend URL alignment ✅
-12. **Phase 12**: Command & Session Integration Fix - In Progress (1/? plans complete)
+12. **Phase 12**: Command & Session Integration Fix - In Progress (2/? plans complete)
 
 **Current**: Phase 12 (Command & Session Integration Fix) - Final gap closure
