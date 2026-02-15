@@ -190,6 +190,8 @@ func (m *SessionManager) DeleteSession(id string) error {
 }
 
 // RestartSession restarts a session in error or stopped state.
+// It terminates all running commands, clears command queue and history,
+// waits for cleanup, then creates a fresh session.
 func (m *SessionManager) RestartSession(id string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -206,14 +208,21 @@ func (m *SessionManager) RestartSession(id string) error {
 
 	m.logger.Info("restarting session", "id", id, "from_state", currentState)
 
-	// Get the original config
+	// STEP 1: Terminate all running commands and clear queue
+	// This ensures no orphaned processes before creating new session
+	if err := sess.TerminateAllCommands(); err != nil {
+		m.logger.Warn("failed to terminate commands during restart", "error", err)
+		// Continue with restart anyway
+	}
+
+	// STEP 2: Get the original config
 	originalConfig := sess.config
 
-	// Stop the old session completely
+	// STEP 3: Stop the old session completely
 	stopTimeout := time.Duration(m.config.StopTimeout) * time.Second
 	sess.Stop(stopTimeout)
 
-	// Create new session with same ID and config
+	// STEP 4: Create new session with same ID and config (fresh history)
 	bridgeCfg := process.BridgeProcessConfig{
 		BridgePath: m.bridgeBasePath,
 		WorkDir:    originalConfig.WorkingDirectory,
@@ -223,6 +232,8 @@ func (m *SessionManager) RestartSession(id string) error {
 
 	startupTimeout := time.Duration(m.config.StartupTimeout) * time.Second
 	newSess := NewSession(id, originalConfig, bridgeCfg, startupTimeout, m.logger)
+	// Note: NewSession creates fresh commandQueue and commandExecutor
+	// Command history is not preserved - session starts fresh
 
 	// Handle resume if we have an SDK session ID
 	if sess.sdkSessionID != "" {
@@ -230,12 +241,12 @@ func (m *SessionManager) RestartSession(id string) error {
 		// TODO: Send resume_session command to bridge when SDK supports it
 	}
 
-	// Start new session
+	// STEP 5: Start new session
 	if err := newSess.Start(); err != nil {
 		return fmt.Errorf("failed to start restarted session: %w", err)
 	}
 
-	// Replace in sessions map
+	// STEP 6: Replace in sessions map
 	m.sessions[id] = newSess
 
 	// Update store with restarted session info
@@ -245,7 +256,7 @@ func (m *SessionManager) RestartSession(id string) error {
 		}
 	}
 
-	m.logger.Info("session restarted", "id", id)
+	m.logger.Info("session restarted", "id", id, "note", "command history cleared")
 
 	return nil
 }
