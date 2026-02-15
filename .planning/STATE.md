@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 12 of 12 (Command & Session Integration Fix) - In Progress
-Plan: 2 of ? complete (12-02 just completed)
+Plan: 3 of ? complete (12-03 just completed)
 Status: In progress
-Last activity: 2026-02-15 - Completed 12-02-PLAN.md (CommandExecutor Integration)
+Last activity: 2026-02-15 - Completed 12-03-PLAN.md (Session Restart API)
 
-Progress: [██████████████████████░░] 96% (52 plans / 12 phases)
+Progress: [██████████████████████░░] 96% (53 plans / 12 phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 52
+- Total plans completed: 53
 - Average duration: 5.2 min
-- Total execution time: 4.5 hours
+- Total execution time: 4.6 hours
 
 **By Phase:**
 
@@ -38,10 +38,10 @@ Progress: [██████████████████████░
 | 09    | 6     | 6        | 6     | 5.8 min  |
 | 10    | 6     | 6        | 6     | 7.5 min  |
 | 11    | 1     | 1        | 1     | 30.0 min |
-| 12    | 2     | 2        | ?     | 4.0 min  |
+| 12    | 3     | 3        | ?     | 5.7 min  |
 
 **Recent Trend:**
-- Last 4 plans: 12-02 (5 min), 12-01 (3 min), 11-01 (30 min), 10-06 (8 min)
+- Last 4 plans: 12-03 (9 min), 12-02 (5 min), 12-01 (3 min), 11-01 (30 min)
 - Trend: Gap closure with systematic debugging and verification
 
 *Updated after each plan completion*
@@ -107,7 +107,7 @@ Recent decisions affecting current work:
 - [10-01]: Conditional prop spreading for optional callbacks to satisfy exactOptionalPropertyTypes
 - [10-03]: useSessions hook integrates REST API with Zustand store for real-time updates
 - [10-03]: session_list_update WebSocket message type for broadcasting session state changes
-- [10-03]: startSession as optimistic update only - actual restart requires gateway support
+- [10-03]: startSession as optimistic update only - actual restart requires gateway support (OBSOLETE - 12-03 adds backend support)
 - [10-04]: Custom Vite plugin to skip esbuild transpile for UMD format (Vite 6 workaround for Shiki large JSON data)
 - [10-04]: Single entry point for core package to support UMD (sacrificed multi-entry for UMD compatibility)
 - [10-04]: CSS Modules with ccc_ prefix for scoped class names
@@ -125,6 +125,9 @@ Recent decisions affecting current work:
 - [12-02]: Command output uses handleCommandOutput callback for streaming to WebSocket
 - [12-02]: Queue state broadcast on every queue change (enqueue, dequeue, cancel)
 - [12-02]: processNextQueuedCommand runs in goroutine to avoid blocking completion callback
+- [12-03]: TerminateAllCommands iterates over all running commands from GetRunningCommands
+- [12-03]: Session restart clears command queue before terminating running commands
+- [12-03]: Frontend startSession uses optimistic update with rollback to 'error' state on API failure
 
 ### Pending Todos
 
@@ -137,9 +140,9 @@ None - execution proceeding smoothly.
 ## Session Continuity
 
 Last session: 2026-02-15
-Current activity: Completed 12-02-PLAN.md (CommandExecutor Integration)
+Current activity: Completed 12-03-PLAN.md (Session Restart API)
 Resume file: None
-Next plan: 12-03 - (if exists)
+Next plan: 12-04 - (if exists)
 
 ## Project Completion Summary
 
@@ -156,6 +159,6 @@ Next plan: 12-03 - (if exists)
 9. **Phase 09**: Command Execution & Slash Commands - Shell commands and slash menu ✅
 10. **Phase 10**: Session Management & Packaging - Session list, UMD/ESM builds, CSS isolation, integration testing ✅
 11. **Phase 11**: WebSocket Connection Fix - Frontend-backend URL alignment ✅
-12. **Phase 12**: Command & Session Integration Fix - In Progress (2/? plans complete)
+12. **Phase 12**: Command & Session Integration Fix - In Progress (3/? plans complete)
 
 **Current**: Phase 12 (Command & Session Integration Fix) - Final gap closure
