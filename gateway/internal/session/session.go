@@ -302,6 +302,36 @@ func (s *Session) SetPermissionMode(mode protocol.PermissionMode) error {
 	return nil
 }
 
+// ExecuteCommand executes a shell command in the session's working directory.
+// This is a stub implementation - actual command execution via CommandExecutor is in Plan 02.
+func (s *Session) ExecuteCommand(commandID string, command string) error {
+	s.mu.RLock()
+	currentState := s.stateMachine.Current()
+	s.mu.RUnlock()
+
+	// Validate state
+	if currentState != StateRunning && currentState != StateIdle {
+		return fmt.Errorf("cannot execute command in state %s", currentState)
+	}
+
+	s.logger.Info("execute command called (stub)",
+		"commandId", commandID,
+		"command", command)
+
+	// Stub implementation - actual execution in Plan 02
+	return nil
+}
+
+// TerminateCommand terminates a running shell command.
+// This is a stub implementation - actual termination via CommandExecutor is in Plan 02.
+func (s *Session) TerminateCommand(commandID string) error {
+	s.logger.Info("terminate command called (stub)",
+		"commandId", commandID)
+
+	// Stub implementation - actual termination in Plan 02
+	return nil
+}
+
 // Info returns a read-only snapshot of the session state.
 func (s *Session) Info() SessionInfo {
 	s.mu.RLock()
