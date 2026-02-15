@@ -312,6 +312,40 @@ func (m *SessionManager) ApprovePermission(sessionID string, toolUseID string, a
 	return nil
 }
 
+// ExecuteCommand executes a shell command in the session's working directory.
+func (m *SessionManager) ExecuteCommand(sessionID string, commandID string, command string) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	if err := sess.ExecuteCommand(commandID, command); err != nil {
+		return fmt.Errorf("failed to execute command: %w", err)
+	}
+
+	return nil
+}
+
+// TerminateCommand terminates a running shell command.
+func (m *SessionManager) TerminateCommand(sessionID string, commandID string) error {
+	m.mu.RLock()
+	sess, exists := m.sessions[sessionID]
+	m.mu.RUnlock()
+
+	if !exists {
+		return fmt.Errorf("session %s not found", sessionID)
+	}
+
+	if err := sess.TerminateCommand(commandID); err != nil {
+		return fmt.Errorf("failed to terminate command: %w", err)
+	}
+
+	return nil
+}
+
 // Abort aborts the current operation in a session.
 func (m *SessionManager) Abort(sessionID string) error {
 	m.mu.RLock()
