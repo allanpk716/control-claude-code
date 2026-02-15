@@ -43,6 +43,10 @@ const (
 	WSMsgCommandOutput WSMessageType = "command_output"
 	// WSMsgCommandStart is sent when a command starts executing
 	WSMsgCommandStart WSMessageType = "command_start"
+	// WSMsgCommandComplete is sent when a command finishes executing
+	WSMsgCommandComplete WSMessageType = "command_complete"
+	// WSMsgCommandQueue is sent when the command queue changes
+	WSMsgCommandQueue WSMessageType = "command_queue"
 	// WSMsgPing is a server-initiated ping for connection health check
 	WSMsgPing WSMessageType = "ping"
 	// WSMsgSyncMessages is sent in response to sync_request
@@ -169,6 +173,28 @@ type CommandStartPayload struct {
 	// CommandID is the unique identifier for this command
 	CommandID string `json:"commandId"`
 	// Command is the command being executed
+	Command string `json:"command"`
+}
+
+// CommandCompletePayload is sent when a command completes.
+type CommandCompletePayload struct {
+	// CommandID is the unique identifier for this command
+	CommandID string `json:"commandId"`
+	// ExitCode is the command's exit code (0 for success, -1 for terminated)
+	ExitCode int `json:"exitCode"`
+}
+
+// CommandQueuePayload is sent when the command queue changes.
+type CommandQueuePayload struct {
+	// Commands is the list of queued commands
+	Commands []QueuedCommandInfo `json:"commands"`
+}
+
+// QueuedCommandInfo represents a command in the queue for WebSocket messages.
+type QueuedCommandInfo struct {
+	// CommandID is the unique identifier for this command
+	CommandID string `json:"commandId"`
+	// Command is the queued command string
 	Command string `json:"command"`
 }
 

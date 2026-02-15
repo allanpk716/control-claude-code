@@ -67,6 +67,10 @@ type Session struct {
 	// WebSocket Hub for managing client connections
 	// Created lazily on first client connection
 	wsHub WSHub
+
+	// Command execution
+	commandExecutor *CommandExecutor
+	commandQueue    *CommandQueue
 }
 
 // NewSession creates a new Session instance.
@@ -101,6 +105,16 @@ func NewSession(
 
 	// Create bridge process
 	s.bridge = process.NewBridgeProcess(bridgeCfg)
+
+	// Create command queue
+	s.commandQueue = NewCommandQueue()
+
+	// Create command executor with output callback
+	s.commandExecutor = NewCommandExecutor(
+		cfg.WorkingDirectory,
+		s.logger.With("component", "command_executor"),
+		s.handleCommandOutput,
+	)
 
 	return s
 }
@@ -302,8 +316,9 @@ func (s *Session) SetPermissionMode(mode protocol.PermissionMode) error {
 	return nil
 }
 
-// ExecuteCommand executes a shell command in the session's working directory.
-// This is a stub implementation - actual command execution via CommandExecutor is in Plan 02.
+// ExecuteCommand either executes immediately or queues the command.
+// If a command is currently running, the new command is added to the queue.
+// The command will be executed when the current command completes.
 func (s *Session) ExecuteCommand(commandID string, command string) error {
 	s.mu.RLock()
 	currentState := s.stateMachine.Current()
@@ -314,22 +329,145 @@ func (s *Session) ExecuteCommand(commandID string, command string) error {
 		return fmt.Errorf("cannot execute command in state %s", currentState)
 	}
 
-	s.logger.Info("execute command called (stub)",
-		"commandId", commandID,
-		"command", command)
+	// Check if another command is already running
+	if s.commandExecutor.IsRunning("") {
+		// Queue the command for later execution
+		position := s.commandQueue.Enqueue(commandID, command)
+		s.logger.Info("command queued", "commandId", commandID, "position", position)
 
-	// Stub implementation - actual execution in Plan 02
+		// Broadcast queue update to WebSocket clients
+		s.broadcastCommandQueue()
+
+		return nil
+	}
+
+	s.logger.Info("executing command", "commandId", commandID, "command", command)
+
+	// Execute via CommandExecutor
+	return s.commandExecutor.Execute(commandID, command)
+}
+
+// TerminateCommand terminates a running command.
+// Returns error if the command is not found or not running.
+func (s *Session) TerminateCommand(commandID string) error {
+	s.logger.Info("terminating command", "commandId", commandID)
+
+	if !s.commandExecutor.Terminate(commandID) {
+		return fmt.Errorf("command %s not found or not running", commandID)
+	}
+
 	return nil
 }
 
-// TerminateCommand terminates a running shell command.
-// This is a stub implementation - actual termination via CommandExecutor is in Plan 02.
-func (s *Session) TerminateCommand(commandID string) error {
-	s.logger.Info("terminate command called (stub)",
-		"commandId", commandID)
+// CancelQueuedCommand removes a command from the queue.
+func (s *Session) CancelQueuedCommand(commandID string) error {
+	if s.commandQueue.Remove(commandID) {
+		s.logger.Info("cancelled queued command", "commandId", commandID)
+		// Broadcast queue update to WebSocket clients
+		s.broadcastCommandQueue()
+		return nil
+	}
+	return fmt.Errorf("command %s not found in queue", commandID)
+}
 
-	// Stub implementation - actual termination in Plan 02
-	return nil
+// GetQueuedCommands returns all queued commands.
+func (s *Session) GetQueuedCommands() []QueuedCommand {
+	return s.commandQueue.List()
+}
+
+// processNextQueuedCommand dequeues and executes the next command.
+// Called by handleCommandOutput when a command completes.
+func (s *Session) processNextQueuedCommand() {
+	nextCmd := s.commandQueue.Dequeue()
+	if nextCmd == nil {
+		return
+	}
+
+	s.logger.Info("executing queued command", "commandId", nextCmd.CommandID)
+
+	// Broadcast queue update
+	s.broadcastCommandQueue()
+
+	// Execute the command
+	if err := s.commandExecutor.Execute(nextCmd.CommandID, nextCmd.Command); err != nil {
+		s.logger.Error("failed to execute queued command", "commandId", nextCmd.CommandID, "error", err)
+	}
+}
+
+// broadcastCommandQueue broadcasts the current queue state to WebSocket clients.
+func (s *Session) broadcastCommandQueue() {
+	queuedCommands := s.commandQueue.List()
+
+	// Convert to WebSocket payload format
+	commands := make([]ws.QueuedCommandInfo, len(queuedCommands))
+	for i, cmd := range queuedCommands {
+		commands[i] = ws.QueuedCommandInfo{
+			CommandID: cmd.CommandID,
+			Command:   cmd.Command,
+		}
+	}
+
+	msg, err := ws.NewWSMessage(ws.WSMsgCommandQueue, ws.CommandQueuePayload{
+		Commands: commands,
+	})
+	if err != nil {
+		s.logger.Error("failed to create queue message", "error", err)
+		return
+	}
+
+	msgBytes, err := json.Marshal(msg)
+	if err != nil {
+		s.logger.Error("failed to marshal queue message", "error", err)
+		return
+	}
+
+	s.BroadcastToAllWSClients(msgBytes)
+}
+
+// ClearCommandQueue removes all commands from the queue.
+func (s *Session) ClearCommandQueue() {
+	s.commandQueue.Clear()
+	s.broadcastCommandQueue()
+}
+
+// handleCommandOutput is the callback for command output.
+// It broadcasts command output to all WebSocket clients.
+func (s *Session) handleCommandOutput(commandID, output string, isComplete bool, exitCode int) {
+	// Create command output message
+	var msgType ws.WSMessageType
+	var payload interface{}
+
+	if isComplete {
+		msgType = ws.WSMsgCommandComplete
+		payload = ws.CommandCompletePayload{
+			CommandID: commandID,
+			ExitCode:  exitCode,
+		}
+
+		// Process next queued command if any
+		go s.processNextQueuedCommand()
+	} else {
+		msgType = ws.WSMsgCommandOutput
+		payload = ws.CommandOutputPayload{
+			CommandID: commandID,
+			Output:    output,
+		}
+	}
+
+	msg, err := ws.NewWSMessage(msgType, payload)
+	if err != nil {
+		s.logger.Error("failed to create command output message", "error", err)
+		return
+	}
+
+	msgBytes, err := json.Marshal(msg)
+	if err != nil {
+		s.logger.Error("failed to marshal command output message", "error", err)
+		return
+	}
+
+	// Broadcast to all WebSocket clients
+	s.BroadcastToAllWSClients(msgBytes)
 }
 
 // Info returns a read-only snapshot of the session state.

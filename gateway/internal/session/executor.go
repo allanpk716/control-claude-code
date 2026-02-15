@@ -181,9 +181,13 @@ func (e *CommandExecutor) GetRunningCommands() []string {
 }
 
 // IsRunning checks if a command is currently running.
+// If commandID is empty string, returns true if any command is running.
 func (e *CommandExecutor) IsRunning(commandID string) bool {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
+	if commandID == "" {
+		return len(e.commands) > 0
+	}
 	_, exists := e.commands[commandID]
 	return exists
 }
