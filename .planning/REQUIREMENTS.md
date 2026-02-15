@@ -7,12 +7,12 @@
 
 ### 网关核心 (Gateway)
 
-- [ ] **GW-01**: 网关能启动 Claude Code 子进程，指定工作目录
-- [ ] **GW-02**: 网关能停止指定的 Claude Code 子进程
-- [ ] **GW-03**: 网关能监控 Claude Code 子进程状态（运行中/已停止/错误）
-- [ ] **GW-04**: 支持并行管理多个独立会话，每个会话对应一个 Claude Code 进程
-- [ ] **GW-05**: 会话崩溃时自动检测并尝试重启
-- [ ] **GW-06**: 跨平台进程管理（Windows Job Objects / Unix Setpgid），防止僵尸进程
+- [x] **GW-01**: 网关能启动 Claude Code 子进程，指定工作目录
+- [x] **GW-02**: 网关能停止指定的 Claude Code 子进程
+- [x] **GW-03**: 网关能监控 Claude Code 子进程状态（运行中/已停止/错误）
+- [x] **GW-04**: 支持并行管理多个独立会话，每个会话对应一个 Claude Code 进程
+- [x] **GW-05**: 会话崩溃时自动检测并尝试重启
+- [x] **GW-06**: 跨平台进程管理（Windows Job Objects / Unix Setpgid），防止僵尸进程
 
 ### REST API
 
