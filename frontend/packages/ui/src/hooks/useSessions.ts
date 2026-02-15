@@ -60,8 +60,8 @@ export interface UseSessionsReturn {
   deleteSession: (sessionId: string) => Promise<void>
   /** Stop a running session */
   stopSession: (sessionId: string) => Promise<void>
-  /** Start a stopped session (optimistic update only) */
-  startSession: (sessionId: string) => void
+  /** Start a stopped session */
+  startSession: (sessionId: string) => Promise<void>
   /** Validate a filesystem path */
   validatePath: (path: string) => Promise<PathValidationResult>
 }
@@ -209,21 +209,47 @@ export function useSessions(): UseSessionsReturn {
   }, [updateAvailableSessionState])
 
   /**
-   * Start a stopped session (optimistic update only)
-   * Note: Actual restart requires gateway restart or dedicated API
+   * Start a stopped session
+   * Calls backend restart API to restart the session
    */
-  const startSession = useCallback((sessionId: string): void => {
+  const startSession = useCallback(async (sessionId: string): Promise<void> => {
     // Optimistic update - mark as starting
     updateAvailableSessionState({
       sessionId,
       state: 'starting',
     })
 
-    // Note: Actual session restart would require:
-    // 1. A dedicated /api/v1/sessions/{id}/restart endpoint, or
-    // 2. Creating a new session with the same working directory
-    // For now, this is an optimistic UI update only
-    console.warn('startSession: Session restart requires gateway support')
+    try {
+      const response = await fetch(`/api/v1/sessions/${sessionId}/restart`, {
+        method: 'POST',
+      })
+
+      if (!response.ok) {
+        // Rollback on error
+        const errorData = await response.json().catch(() => ({}))
+        const errorMessage = errorData.message ?? `Failed to restart: ${response.statusText}`
+
+        updateAvailableSessionState({
+          sessionId,
+          state: 'error',
+          error: errorMessage,
+        })
+        throw new Error(errorMessage)
+      }
+
+      // WebSocket will confirm the state change to 'running'
+      // No need to update state here - it will come via WebSocket
+      // Note: Backend clears command queue and history during restart
+    } catch (err) {
+      // Rollback on network error
+      const errorMessage = err instanceof Error ? err.message : 'Failed to restart session'
+      updateAvailableSessionState({
+        sessionId,
+        state: 'error',
+        error: errorMessage,
+      })
+      throw err
+    }
   }, [updateAvailableSessionState])
 
   /**
