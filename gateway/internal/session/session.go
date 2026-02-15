@@ -430,6 +430,28 @@ func (s *Session) ClearCommandQueue() {
 	s.broadcastCommandQueue()
 }
 
+// TerminateAllCommands terminates all running commands and clears the queue.
+// It waits for commands to fully terminate before returning.
+// This is used before session restart to ensure clean state.
+func (s *Session) TerminateAllCommands() error {
+	s.logger.Info("terminating all commands")
+
+	// Clear the command queue first
+	s.ClearCommandQueue()
+
+	// Get all running commands from executor and terminate them
+	if s.commandExecutor != nil {
+		runningIDs := s.commandExecutor.GetRunningCommands()
+		for _, cmdID := range runningIDs {
+			s.logger.Debug("terminating command", "commandId", cmdID)
+			s.commandExecutor.Terminate(cmdID)
+		}
+	}
+
+	s.logger.Info("all commands terminated and queue cleared")
+	return nil
+}
+
 // handleCommandOutput is the callback for command output.
 // It broadcasts command output to all WebSocket clients.
 func (s *Session) handleCommandOutput(commandID, output string, isComplete bool, exitCode int) {
