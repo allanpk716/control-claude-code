@@ -59,6 +59,12 @@ func NewHandler(
 					func(sessionID string, toolUseID string, approved bool) error {
 						return sm.ApprovePermission(sessionID, toolUseID, approved)
 					},
+					ws.WithExecuteCommand(func(sessionID string, commandID string, command string) error {
+						return sm.ExecuteCommand(sessionID, commandID, command)
+					}),
+					ws.WithTerminateCommand(func(sessionID string, commandID string) error {
+						return sm.TerminateCommand(sessionID, commandID)
+					}),
 				)
 
 				// Connect the router to the hub
