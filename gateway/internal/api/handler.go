@@ -468,6 +468,37 @@ func (h *Handler) AbortSession(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, map[string]string{"status": "aborted"})
 }
 
+// RestartSession handles POST /api/v1/sessions/{id}/restart requests.
+func (h *Handler) RestartSession(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		h.logger.WarnContext(ctx, "missing session id in URL")
+		respondError(w, http.StatusBadRequest, "MISSING_ID", "Session ID is required")
+		return
+	}
+
+	err := h.manager.RestartSession(sessionID)
+	if err != nil {
+		errMsg := err.Error()
+		if strings.Contains(errMsg, "not found") {
+			respondError(w, http.StatusNotFound, "SESSION_NOT_FOUND", errMsg)
+			return
+		}
+		if strings.Contains(errMsg, "cannot restart session in state") {
+			respondError(w, http.StatusConflict, "INVALID_STATE", errMsg)
+			return
+		}
+		h.logger.ErrorContext(ctx, "failed to restart session", "error", err)
+		respondError(w, http.StatusInternalServerError, "RESTART_FAILED", errMsg)
+		return
+	}
+
+	h.logger.InfoContext(ctx, "session restarted", "id", sessionID)
+	respondJSON(w, http.StatusOK, map[string]string{"status": "restarted"})
+}
+
 // SetPermissionMode handles PUT /api/v1/sessions/{id}/permission-mode requests.
 func (h *Handler) SetPermissionMode(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -680,6 +711,7 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 				r.Delete("/", h.DeleteSession)
 				r.Post("/approve", h.ApprovePermission)
 				r.Post("/abort", h.AbortSession)
+				r.Post("/restart", h.RestartSession)
 				r.Put("/permission-mode", h.SetPermissionMode)
 				r.Get("/slash-commands", h.GetSlashCommands)
 				// WebSocket endpoint
