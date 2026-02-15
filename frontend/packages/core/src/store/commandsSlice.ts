@@ -2,6 +2,15 @@ import type { StateCreator } from 'zustand'
 import type { CommandOutputPayload, CommandStartPayload, WSMessage } from '../types/messages'
 
 /**
+ * QueuedCommand represents a command waiting to be executed.
+ * Matches backend QueuedCommandInfo structure.
+ */
+export interface QueuedCommand {
+  commandId: string
+  command: string
+}
+
+/**
  * RunningCommand represents a currently executing shell command.
  */
 export interface RunningCommand {
@@ -26,6 +35,8 @@ export interface CompletedCommand {
 export interface CommandsStateData {
   runningCommands: RunningCommand[]
   completedCommands: CompletedCommand[]
+  /** Commands waiting to be executed (FIFO queue) */
+  queuedCommands: QueuedCommand[]
 }
 
 export interface CommandsActions {
@@ -35,6 +46,10 @@ export interface CommandsActions {
   terminateCommand: (id: string) => void
   clearCommands: () => void
   reset: () => void
+  /** Set the entire queued commands list (from WebSocket command_queue message) */
+  setQueuedCommands: (commands: QueuedCommand[]) => void
+  /** Clear all queued commands (e.g., on session restart) */
+  clearQueuedCommands: () => void
 }
 
 export type CommandsSlice = CommandsStateData & CommandsActions
@@ -42,6 +57,7 @@ export type CommandsSlice = CommandsStateData & CommandsActions
 export const initialCommandsState: CommandsStateData = {
   runningCommands: [],
   completedCommands: [],
+  queuedCommands: [],
 }
 
 export const createCommandsSlice: StateCreator<
@@ -105,6 +121,18 @@ export const createCommandsSlice: StateCreator<
     set((state) => ({
       ...state,
       completedCommands: [],
+    })),
+
+  setQueuedCommands: (commands) =>
+    set((state) => ({
+      ...state,
+      queuedCommands: commands,
+    })),
+
+  clearQueuedCommands: () =>
+    set((state) => ({
+      ...state,
+      queuedCommands: [],
     })),
 
   reset: () => set(initialCommandsState),
